@@ -6,6 +6,8 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+## 1.1.0 — 2026-12-14
+
 - The cloud and phone pulse a little faster.
 - While a call connects, the phone pulses at the same pace as the cloud waiting for a reply.
 - The pet stays visible on the bar at rest, including after a call.
