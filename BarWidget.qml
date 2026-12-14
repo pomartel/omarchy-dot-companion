@@ -382,6 +382,14 @@ BarWidget {
 
   Strings { id: strings; language: String(root.setting("language", "") || "") }
 
+  component Pulse: SequentialAnimation {
+    required property bool active
+    running: active && Style.duration(2000) > 0
+    loops: Animation.Infinite
+    NumberAnimation { to: 0.5; duration: Style.duration(2000); easing.type: Easing.InOutSine }
+    NumberAnimation { to: 1; duration: Style.duration(2000); easing.type: Easing.InOutSine }
+  }
+
   WidgetButton {
     id: button
     anchors.fill: parent
@@ -420,12 +428,9 @@ BarWidget {
       text: root.voice && root.voice.phase === "muted" ? "\u{F036D}" : "\u{F03F2}"
       color: "#22c55e"
       font.pixelSize: Style.bar.iconFont
-      SequentialAnimation on opacity {
-        running: root.calling && root.voice.phase === "connecting" && Style.duration(550) > 0
-        loops: Animation.Infinite
+      Pulse on opacity {
+        active: root.calling && root.voice.phase === "connecting"
         onRunningChanged: if (!running) callIcon.opacity = 1
-        NumberAnimation { from: 1; to: 0.35; duration: Style.duration(550); easing.type: Easing.InOutSine }
-        NumberAnimation { from: 0.35; to: 1; duration: Style.duration(550); easing.type: Easing.InOutSine }
       }
     }
     DotIcon {
@@ -441,13 +446,9 @@ BarWidget {
         || (root.service !== null && root.service.awaitingReply)
       // It breathes while a dictation goes out, lit, and while a reply is
       // awaited, in its usual color; still with animations off.
-      SequentialAnimation on opacity {
-        running: (root.delivering || (root.service !== null && root.service.awaitingReply))
-          && Style.duration(2000) > 0
-        loops: Animation.Infinite
+      Pulse on opacity {
+        active: root.delivering || (root.service !== null && root.service.awaitingReply)
         alwaysRunToEnd: true
-        NumberAnimation { to: 0.5; duration: Style.duration(2000); easing.type: Easing.InOutSine }
-        NumberAnimation { to: 1; duration: Style.duration(2000); easing.type: Easing.InOutSine }
       }
     }
   }
