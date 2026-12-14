@@ -48,11 +48,11 @@ for (const cancel of [true, false]) {
 
 // Two local peers, generated audio, muted speakers. No session or network API.
 const controls = new EventEmitter()
-const states = [], tones = []
+const states = []
 let media, stopped = false, audio
 const timeout = setTimeout(() => controls.emit("close"), 10000)
-await call(controls, async report => {
-  media = await browser(process.argv[2] || "brave", ["--use-fake-device-for-media-stream", "--mute-audio"], report)
+await call(controls, async () => {
+  media = await browser(process.argv[2] || "brave", ["--use-fake-device-for-media-stream", "--mute-audio"])
   return media
 }, async (path, body) => {
   if (path === "/test/stop") { stopped = true; return }
@@ -62,9 +62,6 @@ await call(controls, async report => {
   assert.ok(await media.run(`ring.loop && ring.context.state === "running" && !mic.enabled
     && ring.buffer.getChannelData(0).some(v => Math.abs(v) > 0.05)
     && ring.buffer.getChannelData(0).slice(ring.context.sampleRate * 2).every(v => v === 0)`))
-  // Let the audio clock cross both edges before answering.
-  for (let i = 0; i < 120 && tones.length < 3; i++) await new Promise(resolve => setTimeout(resolve, 50))
-  assert.deepEqual(tones, ["ring", "gap", "ring"])
   const answer = await media.run(`(async () => {
     window.other = new RTCPeerConnection()
     const track = mic.clone()
@@ -79,7 +76,6 @@ await call(controls, async report => {
   })()`)
   return new Response(answer, {headers: {location: "/calls/test"}})
 }, state => {
-  if (["ring", "gap", "steady"].includes(state)) { tones.push(state); return }
   states.push(state)
   if (states.length < 3) controls.emit("line", "mute")
   else setTimeout(async () => {
@@ -98,7 +94,6 @@ await call(controls, async report => {
 })
 clearTimeout(timeout)
 assert.deepEqual(audio, [true, true, true, true])
-assert.deepEqual(tones, ["ring", "gap", "ring", "steady"])
 assert.deepEqual(states, ["live", "muted", "live"])
 assert.ok(stopped)
 console.log("Voice tests passed.")

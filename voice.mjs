@@ -48,7 +48,7 @@ export async function lowerPlayback(run = pactl) {
   }
 }
 
-export async function browser(binary, flags = [], report = () => {}) {
+export async function browser(binary, flags = []) {
   const runtime = process.env.XDG_RUNTIME_DIR
   if (!runtime || !isAbsolute(runtime)) throw Error("runtime")
   const profile = mkdtempSync(runtime + "/dot-voice-")
@@ -71,9 +71,6 @@ export async function browser(binary, flags = [], report = () => {}) {
     buffer = frames.pop()
     for (const frame of frames) {
       const message = JSON.parse(frame)
-      if (message.method === "Runtime.bindingCalled" && message.sessionId === sessionId
-          && message.params.name === "ringState" && ["ring", "gap", "steady"].includes(message.params.payload))
-        report(message.params.payload)
       pending.get(message.id)?.(message)
     }
   })
@@ -100,8 +97,6 @@ export async function browser(binary, flags = [], report = () => {}) {
     const {targetId} = await rpc("Target.createTarget", {url: "about:blank"})
     await rpc("Browser.grantPermissions", {origin: "file://", permissions: ["audioCapture"]})
     sessionId = (await rpc("Target.attachToTarget", {targetId, flatten: true})).sessionId
-    await rpc("Runtime.enable")
-    await rpc("Runtime.addBinding", {name: "ringState"})
     await rpc("Page.navigate", {url: page})
     for (let i = 0; i < 60; i++) {
       if (await run('typeof offer === "function"')) return {run, close: () => child.kill()}
@@ -138,7 +133,7 @@ export async function call(controls, open, post, report, lower) {
   try {
     if (lower) restore = await lower()
     if (ending) return
-    media = await open(report)
+    media = await open()
     if (ending) return
     const sdp = await media.run("offer()")
     if (ending) return
@@ -187,7 +182,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   for (const signal of ["SIGTERM", "SIGINT"]) process.once(signal, () => controls.close())
   process.stdout.on("error", () => controls.close())
   try {
-    await call(controls, report => browser(process.argv[3], [], report), post, state => console.log(state), lowerPlayback)
+    await call(controls, () => browser(process.argv[3]), post, state => console.log(state), lowerPlayback)
   } catch (error) {
     process.exitCode = error.message === "media" ? 2 : 1
   } finally {

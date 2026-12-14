@@ -420,17 +420,12 @@ BarWidget {
       text: root.voice && root.voice.phase === "muted" ? "\u{F036D}" : "\u{F03F2}"
       color: button.foreground
       font.pixelSize: Style.bar.iconCanvas
-      readonly property bool connecting: root.calling && root.voice.phase === "connecting"
-      // One smooth rise and fall per 1.5-second tone, triggered by the
-      // playback clock. Stay dim between rings and solid once connected.
-      property real pulse: 0.5
-      readonly property bool ringing: connecting && root.voice.ringState === "ring"
-      opacity: !connecting || root.voice.ringState === "steady" || Style.duration(750) === 0
-        ? 1 : ringing ? pulse : 0.5
-      SequentialAnimation on pulse {
-        running: callIcon.ringing && Style.duration(750) > 0
-        NumberAnimation { from: 0.5; to: 1; duration: Style.duration(750); easing.type: Easing.InOutSine }
-        NumberAnimation { from: 1; to: 0.5; duration: Style.duration(750); easing.type: Easing.InOutSine }
+      SequentialAnimation on opacity {
+        running: root.calling && root.voice.phase === "connecting" && Style.duration(550) > 0
+        loops: Animation.Infinite
+        onRunningChanged: if (!running) callIcon.opacity = 1
+        NumberAnimation { from: 1; to: 0.35; duration: Style.duration(550); easing.type: Easing.InOutSine }
+        NumberAnimation { from: 0.35; to: 1; duration: Style.duration(550); easing.type: Easing.InOutSine }
       }
     }
     DotIcon {

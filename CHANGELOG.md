@@ -6,8 +6,7 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
-- The phone on the bar brightens and fades smoothly over each ring, then
-  stays solid once connected.
+- The phone on the bar pulses while ringing and stays solid once connected.
 
 - Starting a call with the shortcut leaves the panel closed. The phone
   button’s tooltip now reads “Start a call”.
