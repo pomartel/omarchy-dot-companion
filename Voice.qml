@@ -8,7 +8,7 @@ Item {
   property string phase: ""
   // An old worker can still be releasing its call after the controls reset.
   property bool finishing: false
-  property bool sounding: false
+  property string ringState: "gap"
   readonly property bool active: phase !== ""
   readonly property bool connected: phase === "live" || phase === "muted"
   property double started: 0
@@ -24,7 +24,7 @@ Item {
     }
     widget.problem = ""
     seconds = 0
-    sounding = false
+    ringState = "gap"
     phase = "connecting"
     if (!finishing) worker.running = true
   }
@@ -53,7 +53,7 @@ Item {
       onRead: function(data) {
         if (root.finishing || !root.active) return
         if (data === "ring" || data === "gap" || data === "steady") {
-          root.sounding = data !== "gap"
+          root.ringState = data
           return
         }
         if (data !== "live" && data !== "muted") return

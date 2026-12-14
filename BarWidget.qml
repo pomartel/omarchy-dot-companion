@@ -421,10 +421,16 @@ BarWidget {
       color: button.foreground
       font.pixelSize: Style.bar.iconCanvas
       readonly property bool connecting: root.calling && root.voice.phase === "connecting"
-      opacity: connecting && !root.voice.sounding && Style.duration(180) > 0 ? 0.35 : 1
-      Behavior on opacity {
-        enabled: callIcon.connecting
-        NumberAnimation { duration: Style.duration(180); easing.type: Easing.InOutSine }
+      // One smooth rise and fall per 1.5-second tone, triggered by the
+      // playback clock. Stay dim between rings and solid once connected.
+      property real pulse: 0.5
+      readonly property bool ringing: connecting && root.voice.ringState === "ring"
+      opacity: !connecting || root.voice.ringState === "steady" || Style.duration(750) === 0
+        ? 1 : ringing ? pulse : 0.5
+      SequentialAnimation on pulse {
+        running: callIcon.ringing && Style.duration(750) > 0
+        NumberAnimation { from: 0.5; to: 1; duration: Style.duration(750); easing.type: Easing.InOutSine }
+        NumberAnimation { from: 1; to: 0.5; duration: Style.duration(750); easing.type: Easing.InOutSine }
       }
     }
     DotIcon {
