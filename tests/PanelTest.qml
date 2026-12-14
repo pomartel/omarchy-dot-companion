@@ -959,10 +959,18 @@ ShellRoot {
         case 37:
           if (!service.voice.connected) return
           check(widget.panelOpen, "Connecting closed the panel")
-          service.voice.stop()
+          service.voice.mute()
           break
         case 38:
+          if (!service.voice.finishing) {
+            check(widget.calling, "Remote hangup was not reported before cleanup")
+            return
+          }
+          check(!widget.calling && !service.voice.connected, "Remote hangup left the phone visible")
+          break
+        case 39:
           if (service.voice.finishing) return
+          check(!widget.problem, "Remote hangup reported an error")
           console.log("PANEL TEST PASSED")
           Qt.quit()
           break

@@ -47,53 +47,65 @@ for (const cancel of [true, false]) {
 }
 
 // Two local peers, generated audio, muted speakers. No session or network API.
-const controls = new EventEmitter()
-const states = []
-let media, stopped = false, audio
-const timeout = setTimeout(() => controls.emit("close"), 10000)
-await call(controls, async () => {
-  media = await browser(process.argv[2] || "brave", ["--use-fake-device-for-media-stream", "--mute-audio"])
-  return media
-}, async (path, body) => {
-  if (path === "/test/stop") { stopped = true; return }
-  if (path === "/test/attach") return
-  assert.equal(path, "")
-  assert.match(body.sdp, /m=audio/)
-  assert.ok(await media.run(`ring.loop && ring.context.state === "running" && !mic.enabled
-    && ring.buffer.getChannelData(0).some(v => Math.abs(v) > 0.05)
-    && ring.buffer.getChannelData(0).slice(ring.context.sampleRate * 2).every(v => v === 0)`))
-  const answer = await media.run(`(async () => {
-    window.other = new RTCPeerConnection()
-    const track = mic.clone()
-    track.enabled = true
-    other.addTrack(track)
-    await other.setRemoteDescription(peer.localDescription)
-    await other.setLocalDescription(await other.createAnswer())
-    if (other.iceGatheringState !== "complete") await new Promise(resolve => {
-      other.onicegatheringstatechange = () => { if (other.iceGatheringState === "complete") resolve() }
-    })
-    return other.localDescription.sdp
-  })()`)
-  return new Response(answer, {headers: {location: "/calls/test"}})
-}, state => {
-  states.push(state)
-  if (states.length < 3) controls.emit("line", "mute")
-  else setTimeout(async () => {
-    try {
-      audio = await media.run(`(async () => {
-        const stats = [...(await peer.getStats()).values()]
-        return [stats.some(s => s.type === "outbound-rtp" && s.bytesSent > 0),
-          stats.some(s => s.type === "inbound-rtp" && s.bytesReceived > 0),
-          !output.paused && output.currentTime > 0, mic.enabled && !ring]
-      })()`)
-    } finally {
-      controls.emit("line", "stop")
-      assert.ok(stopped, "The stop request waited for a poll")
-    }
-  }, 1000)
-})
-clearTimeout(timeout)
-assert.deepEqual(audio, [true, true, true, true])
-assert.deepEqual(states, ["live", "muted", "live"])
-assert.ok(stopped)
+async function testCall(remote) {
+  const controls = new EventEmitter()
+  const states = []
+  let media, stopped = false, audio
+  const timeout = setTimeout(() => controls.emit("close"), 10000)
+  await call(controls, async () => {
+    media = await browser(process.argv[2] || "brave", ["--use-fake-device-for-media-stream", "--mute-audio"])
+    return media
+  }, async (path, body) => {
+    if (path === "/test/stop") { stopped = true; return }
+    if (path === "/test/attach") return
+    assert.equal(path, "")
+    assert.match(body.sdp, /m=audio/)
+    assert.ok(await media.run(`ring.loop && ring.context.state === "running" && !mic.enabled
+      && ring.buffer.getChannelData(0).some(v => Math.abs(v) > 0.05)
+      && ring.buffer.getChannelData(0).slice(ring.context.sampleRate * 2).every(v => v === 0)`))
+    const answer = await media.run(`(async () => {
+      window.other = new RTCPeerConnection()
+      other.ondatachannel = ({channel}) => { window.sender = channel }
+      const track = mic.clone()
+      track.enabled = true
+      other.addTrack(track)
+      await other.setRemoteDescription(peer.localDescription)
+      await other.setLocalDescription(await other.createAnswer())
+      if (other.iceGatheringState !== "complete") await new Promise(resolve => {
+        other.onicegatheringstatechange = () => { if (other.iceGatheringState === "complete") resolve() }
+      })
+      return other.localDescription.sdp
+    })()`)
+    return new Response(answer, {headers: {location: "/calls/test"}})
+  }, state => {
+    states.push(state)
+    if (state === "hungup") return
+    if (states.length < 3) controls.emit("line", "mute")
+    else setTimeout(async () => {
+      try {
+        audio = await media.run(`(async () => {
+          const stats = [...(await peer.getStats()).values()]
+          return [stats.some(s => s.type === "outbound-rtp" && s.bytesSent > 0),
+            stats.some(s => s.type === "inbound-rtp" && s.bytesReceived > 0),
+            !output.paused && output.currentTime > 0, mic.enabled && !ring]
+        })()`)
+      } finally {
+        if (remote) {
+          await media.run(`sender.send(JSON.stringify({
+            type: "session.closed", reason: "close_requested", close_source: "hangup_tool"
+          }))`)
+        } else {
+          controls.emit("line", "stop")
+          assert.ok(stopped, "The stop request waited for a poll")
+        }
+      }
+    }, 1000)
+  })
+  clearTimeout(timeout)
+  assert.deepEqual(audio, [true, true, true, true])
+  assert.deepEqual(states, ["live", "muted", "live", ...(remote ? ["hungup"] : [])])
+  assert.ok(stopped)
+}
+await testCall(false)
+await testCall(true)
 console.log("Voice tests passed.")

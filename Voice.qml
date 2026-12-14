@@ -49,7 +49,13 @@ Item {
     onStarted: if (root.finishing) write("stop\n")
     stdout: SplitParser {
       onRead: function(data) {
-        if (root.finishing || (data !== "live" && data !== "muted")) return
+        if (root.finishing || !root.active) return
+        if (data === "hungup") {
+          root.phase = ""
+          root.finishing = true
+          return
+        }
+        if (data !== "live" && data !== "muted") return
         if (!root.connected) root.started = Date.now()
         root.phase = data
       }

@@ -150,7 +150,12 @@ cat >"$work/bin/node" <<'SH'
 echo live
 while read -r action; do
   case $action in
-    mute) echo muted ;;
+    mute)
+      if [[ -e $XDG_RUNTIME_DIR/second-call ]]; then
+        echo hungup; sleep 0.6; exit 0
+      fi
+      touch "$XDG_RUNTIME_DIR/second-call"
+      echo muted ;;
     stop) echo live; sleep 0.3; exit 0 ;;
   esac
 done

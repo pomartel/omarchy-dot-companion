@@ -150,6 +150,7 @@ export async function call(controls, open, post, report, lower) {
     let deadline = Date.now() + 15000
     while (!ending) {
       const state = await media.run("callStatus()")
+      if (state === "hungup") { report("hungup"); return }
       if (state === "ended" || Date.now() > deadline) throw Error("disconnected")
       if (state === "connected") {
         deadline = Date.now() + 8000

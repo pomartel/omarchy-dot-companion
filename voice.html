@@ -37,6 +37,22 @@ channel.onopen = () => {
   mic.enabled = true
 }
 
+// The Dot can end its session while the WebRTC transport is still open.
+// Only the explicit session event ends a call, never transcript text.
+let remoteEnd
+channel.onmessage = ({data}) => {
+  if (remoteEnd || typeof data !== "string") return
+  let event
+  try { event = JSON.parse(data) } catch { return }
+  if (event?.type !== "session.closed") return
+  const requested = event.reason === "client_request"
+    || (event.reason === "close_requested" && event.close_source === "hangup_tool")
+  remoteEnd = requested ? "hungup" : "ended"
+  mic.stop()
+  output.pause()
+  peer.close()
+}
+
 async function offer() {
   try { ring = ringback() } catch { /* A missing audio output must not block the call. */ }
   const stream = await navigator.mediaDevices.getUserMedia({
@@ -50,6 +66,7 @@ async function offer() {
 }
 
 function callStatus() {
+  if (remoteEnd) return remoteEnd
   if (mic.readyState === "ended" || ["failed", "closed"].includes(peer.connectionState)
       || ["closing", "closed"].includes(channel.readyState)) return "ended"
   return peer.connectionState === "connected" && channel.readyState === "open" ? "connected" : "waiting"

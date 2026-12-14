@@ -6,6 +6,9 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- When your Dot hangs up, the microphone closes and the bar icon returns
+  to normal even if the audio connection stays open.
+
 - The phone on the bar pulses while ringing and stays solid once connected.
 
 - Starting a call with the shortcut leaves the panel closed. The phone
