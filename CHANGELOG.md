@@ -6,6 +6,7 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- Messages fade to black as they scroll behind the Dot, as on chatgpt.com.
 - Call your Dot from the panel, or from anywhere with a shortcut that leaves
   the panel closed. It rings until the call connects, and the call goes on
   with the panel closed. Mute the microphone or hang up from the panel, or

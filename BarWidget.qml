@@ -639,6 +639,19 @@ BarWidget {
           strings: strings
         }
 
+        Rectangle {
+          visible: conversation.visible
+          x: -panel.padding
+          width: parent.width + panel.padding * 2
+          height: Math.min(parent.height, Style.space(144))
+          topLeftRadius: Style.cornerRadius
+          topRightRadius: Style.cornerRadius
+          gradient: Gradient {
+            GradientStop { position: 0; color: "black" }
+            GradientStop { position: 1; color: "transparent" }
+          }
+        }
+
         // Beside the box's lower half, the card's own background: the
         // messages show only beside its upper half.
         Rectangle {
