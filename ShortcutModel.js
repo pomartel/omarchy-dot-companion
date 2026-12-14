@@ -1,10 +1,11 @@
 .pragma library
 
-// The dictation shortcut, bound in Hyprland at runtime, as OmaCal binds its
+// Call and dictation shortcuts, bound in Hyprland at runtime, as OmaCal binds its
 // quick add: the same parsing, the same check against `hyprctl binds`, and a
 // binding tagged with its own description so the plugin only ever unbinds
 // what it bound.
 var DEFAULT = ""
+var CALL_DESCRIPTION = "Call the Dot"
 var DESCRIPTION = "Dictate to the Dot"
 // Held down, the key dictates until it is let go: Omarchy's push-to-talk,
 // one binding for the press and one for the release.
@@ -12,7 +13,9 @@ var RELEASE_DESCRIPTION = "Send the dictation to the Dot"
 var COMMAND = "omarchy-shell pomartel.dot-companion dictate"
 var START = "omarchy-shell pomartel.dot-companion dictateStart"
 var STOP = "omarchy-shell pomartel.dot-companion dictateStop"
-var OWNER_GLOBAL = "__dot_companion_shortcut_owner"
+function ownerName(calling) {
+  return calling ? "__dot_companion_shortcut_owner_call" : "__dot_companion_shortcut_owner"
+}
 var MODIFIERS = { SUPER: 64, CTRL: 4, ALT: 8, SHIFT: 1 }
 // Punctuation as typed, by the name Hyprland gives its key.
 var SYMBOLS = { ".": "PERIOD", ",": "COMMA", "/": "SLASH", ";": "SEMICOLON", "'": "APOSTROPHE", "`": "GRAVE",
@@ -97,33 +100,35 @@ function same(binding, shortcut) {
 }
 
 // The binding of something else already on this shortcut.
-function ours(binding) {
+function ours(binding, calling) {
+  if (calling) return binding.description === CALL_DESCRIPTION
   return binding.description === DESCRIPTION || binding.description === RELEASE_DESCRIPTION
 }
 
-function conflict(list, shortcut) {
+function conflict(list, shortcut, calling) {
   if (!shortcut.text) return null
-  return list.filter(function(b) { return same(b, shortcut) && !ours(b) })[0] || null
+  return list.filter(function(b) { return same(b, shortcut) && !ours(b, calling) })[0] || null
 }
 
 // The Lua that takes back what the plugin bound and binds `next`, to toggle
 // a dictation or, with `hold`, to dictate while it is held.
-function registerCode(list, previous, next, owner, hold) {
+function registerCode(list, previous, next, owner, hold, calling) {
   var code = ""
-  var owned = list.filter(function(b) { return ours(b) && !b.submap }).map(function(b) {
+  var owned = list.filter(function(b) { return ours(b, calling) && !b.submap }).map(function(b) {
     return ["SUPER", "CTRL", "ALT", "SHIFT"].filter(function(m) { return b.modmask & MODIFIERS[m] }).concat([b.key]).join(" + ")
   })
   owned.concat([previous, next]).filter(Boolean).forEach(function(value, index, values) {
     if (values.indexOf(value) !== index) return
     var shortcut = parse(value)
-    if (shortcut && !conflict(list, shortcut) && list.some(function(b) { return same(b, shortcut) && ours(b) }))
+    if (shortcut && !conflict(list, shortcut, calling) && list.some(function(b) { return same(b, shortcut) && ours(b, calling) }))
       code += "hl.unbind(" + JSON.stringify(shortcut.text) + "); "
   })
   var key = JSON.stringify(next)
   if (next && hold) code += "o.bind_hold(" + key + ", " + JSON.stringify(DESCRIPTION) + ", " + JSON.stringify(START) + ", "
     + JSON.stringify(RELEASE_DESCRIPTION) + ", " + JSON.stringify(STOP) + "); "
+  else if (next && calling) code += "hl.bind(" + key + ", hl.dsp.exec_cmd(\"omarchy-shell pomartel.dot-companion call\"), {description=" + JSON.stringify(CALL_DESCRIPTION) + "}); "
   else if (next) code += "hl.bind(" + key + ", hl.dsp.exec_cmd(" + JSON.stringify(COMMAND) + "), {description=" + JSON.stringify(DESCRIPTION) + "}); "
-  return code + "_G." + OWNER_GLOBAL + " = " + JSON.stringify(owner)
+  return code + "_G." + ownerName(calling) + " = " + JSON.stringify(owner)
 }
 
 // While a shortcut is recorded, Hyprland passes every key to the panel: an
@@ -138,9 +143,9 @@ function endRecordCode() {
 }
 
 // Unbinds it, unless another shell has bound it since.
-function releaseCode(shortcut, owner) {
-  return "if _G." + OWNER_GLOBAL + " == " + JSON.stringify(owner) + " then hl.unbind(" + JSON.stringify(shortcut)
-    + "); _G." + OWNER_GLOBAL + " = nil end"
+function releaseCode(shortcut, owner, calling) {
+  return "if _G." + ownerName(calling) + " == " + JSON.stringify(owner) + " then hl.unbind(" + JSON.stringify(shortcut)
+    + "); _G." + ownerName(calling) + " = nil end"
 }
 
 function uuid() {

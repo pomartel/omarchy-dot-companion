@@ -1,0 +1,64 @@
+import QtQuick
+import Quickshell.Io
+
+// One call shared by every monitor. The panel can close without hanging up.
+Item {
+  id: root
+  required property var service
+  property string phase: ""
+  readonly property bool active: phase !== ""
+  readonly property bool connected: phase === "live" || phase === "muted"
+  property double started: 0
+  property int seconds: 0
+  readonly property string duration: Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0")
+
+  function toggle(widget) {
+    if (active) { stop(); return }
+    if (!widget) return
+    widget.open()
+    if (widget.settingsOpen) widget.toggleSettings()
+    widget.menuOpen = false
+    widget.addMenuOpen = false
+    if (service.dictationOwner || !service.account || service.signedOut || service.offline) {
+      widget.callError(service.dictationOwner ? "callBusy" : "callFailed")
+      return
+    }
+    widget.problem = ""
+    seconds = 0
+    phase = "connecting"
+    worker.running = true
+  }
+  function stop() {
+    if (!active || phase === "ending") return
+    phase = "ending"
+    if (worker.running) worker.write("stop\n")
+  }
+  function mute() { if (connected) worker.write("mute\n") }
+
+  Timer {
+    running: root.connected
+    interval: 1000
+    repeat: true
+    onTriggered: root.seconds = Math.floor((Date.now() - root.started) / 1000)
+  }
+  Process {
+    id: worker
+    command: [root.service.script, "voice", root.service.room]
+    environment: ({DOT_COMPANION_ACCOUNT: root.service.account})
+    stdinEnabled: true
+    onStarted: if (root.phase === "ending") write("stop\n")
+    stdout: SplitParser {
+      onRead: function(data) {
+        if (root.phase === "ending" || (data !== "live" && data !== "muted")) return
+        if (!root.connected) root.started = Date.now()
+        root.phase = data
+      }
+    }
+    onExited: function(code) {
+      root.phase = ""
+      var w = root.service.focusedWidget()
+      if (code !== 0 && w) w.callError(code === 6 ? "callRequires" : code === 2 ? "callMic" : "callFailed")
+      if (root.service.account) root.service.refresh()
+    }
+  }
+}

@@ -111,7 +111,13 @@ BarWidget {
   // A dictation started with the panel closed: what was said lands in a field
   // that is not shown, and goes out at once.
   readonly property bool headless: dictation.headless
-  readonly property bool canDictate: dictation.available
+  readonly property var voice: service ? service.voice : null
+  readonly property bool calling: !!voice && voice.active
+  readonly property bool canDictate: dictation.available && !calling
+  function callError(key) {
+    problem = strings.t(key)
+    if (!panelOpen && service) service.notify(problem, 8)
+  }
   readonly property var landingField: dictation.landingField
   // What was dictated with the panel closed is on its way out.
   property bool sendingUnseen: false
@@ -284,7 +290,7 @@ BarWidget {
 
   function cancelDictation() { dictation.cancel() }
   function startDictation(hidden) {
-    if (!dictation.available || phase !== "") return
+    if (!canDictate || phase !== "") return
     problem = ""
     dictation.start(root, hidden)
   }
@@ -392,7 +398,7 @@ BarWidget {
 
     Pet {
       id: barPet
-      readonly property bool shown: root.petOnBar && ready && source !== ""
+      readonly property bool shown: !root.calling && root.petOnBar && ready && source !== ""
       visible: shown
       anchors.centerIn: parent
       // The pet stands low in its frame: raised, it sits level with the icons.
@@ -407,8 +413,15 @@ BarWidget {
       playing: button.tooltipHovered || root.panelOpen || sentWink.running || root.mood !== "idle" || act !== ""
     }
 
+    Text {
+      anchors.centerIn: parent
+      visible: root.calling
+      text: root.voice && root.voice.phase === "muted" ? "\u{F036D}" : "\u{F03F2}"
+      color: Commons.Color.urgent
+      font.pixelSize: Style.bar.iconCanvas
+    }
     DotIcon {
-      visible: !barPet.shown
+      visible: !root.calling && !barPet.shown
       anchors.centerIn: parent
       width: Style.bar.iconCanvas
       height: Style.bar.iconCanvas

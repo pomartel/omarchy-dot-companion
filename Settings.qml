@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
@@ -157,73 +158,85 @@ ColumnLayout {
   Rule { visible: root.widget.canDictate }
 
   Heading { visible: root.widget.canDictate; text: root.strings.t("settingsDictation") }
-  RowLayout {
+  ShortcutGroup { visible: root.widget.canDictate }
+  Rule {}
+  Heading { text: root.strings.t("calls") }
+  ShortcutGroup { calling: true }
+
+  component ShortcutGroup: ColumnLayout {
+    id: group
     Layout.fillWidth: true
-    visible: root.widget.canDictate
-    Name { text: root.strings.t("settingsShortcut") }
-    ShortcutField {
-      id: shortcutField
-      Layout.preferredWidth: root.controlWidth - recordButton.width - Style.space(6)
-      value: root.dictationShortcut
-      manager: root.shortcut
-      strings: root.strings
-      home: root.home
-      foreground: Commons.Color.popups.text
-      onPicked: function(shortcut) {
-        if (shortcut !== root.dictationShortcut) root.widget.save({dictationShortcut: shortcut || null})
+    spacing: root.spacing
+    property bool calling: false
+    readonly property string value: calling ? String(root.widget.setting("callShortcut", "") || "") : root.dictationShortcut
+    readonly property var manager: calling ? (root.widget.service ? root.widget.service.callShortcut : null) : root.shortcut
+    RowLayout {
+      Layout.fillWidth: true
+      Name { text: root.strings.t("settingsShortcut") }
+      ShortcutField {
+        id: shortcutField
+        Layout.preferredWidth: root.controlWidth - recordButton.width - Style.space(6)
+        value: group.value
+        manager: group.manager
+        strings: root.strings
+        home: root.home
+        foreground: Commons.Color.popups.text
+        onPicked: function(shortcut) {
+          if (shortcut !== group.value) root.widget.save(group.calling
+            ? {callShortcut: shortcut || null} : {dictationShortcut: shortcut || null})
+        }
+      }
+      // Record starts listening for the keys, stop leaves the shortcut as it was.
+      UI.Button {
+        id: recordButton
+        Layout.preferredWidth: shortcutField.height
+        Layout.preferredHeight: shortcutField.height
+        bordered: true
+        foreground: Commons.Color.popups.text
+        tooltipText: root.strings.t(shortcutField.recording ? "settingsShortcutStop" : "settingsShortcutRecord")
+        onClicked: shortcutField.recording ? shortcutField.done() : shortcutField.forceActiveFocus()
+        PathIcon {
+          anchors.centerIn: parent
+          size: Style.space(12)
+          tint: shortcutField.recording ? Commons.Color.popups.text : Commons.Color.urgent
+          path: shortcutField.recording ? Icons.stop : Icons.record
+        }
+        Accessible.name: tooltipText
       }
     }
-    // Record starts listening for the keys, stop leaves the shortcut as it was.
-    UI.Button {
-      id: recordButton
-      Layout.preferredWidth: shortcutField.height
-      Layout.preferredHeight: shortcutField.height
-      bordered: true
-      foreground: Commons.Color.popups.text
-      tooltipText: root.strings.t(shortcutField.recording ? "settingsShortcutStop" : "settingsShortcutRecord")
-      onClicked: shortcutField.recording ? shortcutField.done() : shortcutField.forceActiveFocus()
-      PathIcon {
-        anchors.centerIn: parent
-        size: Style.space(12)
-        tint: shortcutField.recording ? Commons.Color.popups.text : Commons.Color.urgent
-        path: shortcutField.recording ? Icons.stop : Icons.record
+    RowLayout {
+      Layout.fillWidth: true
+      visible: !group.calling
+      enabled: root.dictationShortcut !== ""
+      opacity: enabled ? 1 : 0.4
+      Name { text: root.strings.t("settingsShortcutMode") }
+      UI.Dropdown {
+        Layout.preferredWidth: root.controlWidth
+        showLabel: false
+        value: root.held ? "hold" : ""
+        options: [{value: "", label: root.strings.t("settingsShortcutToggle")},
+          {value: "hold", label: root.strings.t("settingsShortcutHold")}]
+        onChanged: function(value) { root.widget.save({dictationShortcutMode: value || null}) }
       }
-      Accessible.name: tooltipText
     }
-  }
-  RowLayout {
-    Layout.fillWidth: true
-    visible: root.widget.canDictate
-    enabled: root.dictationShortcut !== ""
-    opacity: enabled ? 1 : 0.4
-    Name { text: root.strings.t("settingsShortcutMode") }
-    UI.Dropdown {
-      Layout.preferredWidth: root.controlWidth
-      showLabel: false
-      value: root.held ? "hold" : ""
-      options: [{value: "", label: root.strings.t("settingsShortcutToggle")},
-        {value: "hold", label: root.strings.t("settingsShortcutHold")}]
-      onChanged: function(value) { root.widget.save({dictationShortcutMode: value || null}) }
+    // What the field takes, or why the shortcut is not bound.
+    Text {
+      Layout.fillWidth: true
+      Layout.topMargin: -Style.space(4)
+      wrapMode: Text.Wrap
+      horizontalAlignment: Text.AlignRight
+      textFormat: Text.PlainText
+      readonly property string problem: group.manager ? group.manager.problem : ""
+      text: shortcutField.recording
+        ? root.strings.t(shortcutField.refused ? "settingsShortcutInvalid" : "settingsShortcutRecordingHint")
+        : problem === "conflict" ? root.strings.t("settingsShortcutTaken").arg(group.manager.takenBy || "?")
+        : problem === "invalid" ? root.strings.t("settingsShortcutInvalid")
+        : problem !== "" ? root.strings.t("settingsShortcutFailed")
+        : root.strings.t(group.calling ? "callHint" : root.held ? "settingsShortcutHoldHint" : "settingsShortcutHint")
+      color: problem !== "" && !shortcutField.recording || shortcutField.recording && shortcutField.refused
+        ? Commons.Color.urgent : root.widget.faint
+      font.family: Style.font.family
+      font.pixelSize: Style.font.bodySmall
     }
-  }
-  // What the field takes, or why the shortcut is not bound.
-  Text {
-    Layout.fillWidth: true
-    Layout.topMargin: -Style.space(4)
-    visible: root.widget.canDictate
-    wrapMode: Text.Wrap
-    horizontalAlignment: Text.AlignRight
-    textFormat: Text.PlainText
-    readonly property string problem: root.shortcut ? root.shortcut.problem : ""
-    text: shortcutField.recording
-      ? root.strings.t(shortcutField.refused ? "settingsShortcutInvalid" : "settingsShortcutRecordingHint")
-      : problem === "conflict" ? root.strings.t("settingsShortcutTaken").arg(root.shortcut.takenBy || "?")
-      : problem === "invalid" ? root.strings.t("settingsShortcutInvalid")
-      : problem !== "" ? root.strings.t("settingsShortcutFailed")
-      : root.strings.t(root.held ? "settingsShortcutHoldHint" : "settingsShortcutHint")
-    color: problem !== "" && !shortcutField.recording || shortcutField.recording && shortcutField.refused
-      ? Commons.Color.urgent : root.widget.faint
-    font.family: Style.font.family
-    font.pixelSize: Style.font.bodySmall
   }
 }

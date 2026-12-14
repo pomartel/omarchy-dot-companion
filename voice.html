@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'">
+<audio autoplay></audio>
+<script>
+const peer = new RTCPeerConnection()
+const channel = peer.createDataChannel("oai-events")
+const output = document.querySelector("audio")
+let mic
+peer.ontrack = ({track}) => { output.srcObject = new MediaStream([track]) }
+
+async function offer() {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}
+  })
+  mic = stream.getAudioTracks()[0]
+  peer.addTrack(mic, stream)
+  await peer.setLocalDescription(await peer.createOffer())
+  return peer.localDescription.sdp
+}
+
+function callStatus() {
+  if (mic.readyState === "ended" || ["failed", "closed"].includes(peer.connectionState)
+      || ["closing", "closed"].includes(channel.readyState)) return "ended"
+  return peer.connectionState === "connected" && channel.readyState === "open" ? "connected" : "waiting"
+}
+</script>

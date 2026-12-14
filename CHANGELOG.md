@@ -6,6 +6,9 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- Call your Dot from the panel or with a global shortcut. Mute the
+  microphone or hang up from the panel, even after switching workspaces.
+
 ## 1.0.2 — 2026-12-12
 
 - A Codex that stalls during a session renewal is stopped within a few

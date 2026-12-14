@@ -585,6 +585,14 @@ ShellRoot {
           recorder.forceActiveFocus()
           recorder.press(Qt.Key_Backspace, 0, 22)
           check(!("dictationShortcut" in widget.settings), "Backspace did not remove the shortcut")
+          var phone = find(top, function(x) { return x.picked !== undefined && x.manager === service.callShortcut })
+          check(phone, "Missing call shortcut")
+          phone.forceActiveFocus()
+          phone.press(Qt.Key_F8, 0, 74)
+          check(widget.settings.callShortcut === "F8" && !widget.settings.dictationShortcut, "Call key changed dictation")
+          phone.forceActiveFocus()
+          phone.press(Qt.Key_Delete, 0, 119)
+          check(!widget.settings.callShortcut, "Delete did not clear the call shortcut")
           widget.settingsOpen = false
           if (!wasOpen) widget.close()
           widget.settings = {replyNotifications:"system"}
@@ -922,6 +930,24 @@ ShellRoot {
           check(said(requests, "https://pics.test/preview") === 1, "Click did not load one preview")
           widget.close()
           replyStage.setText("0")
+          service.voice.toggle(widget)
+          check(widget.panelOpen && widget.calling, "Call did not open the panel")
+          break
+        case 34:
+          if (!widget.calling) throw Error("Call failed: " + widget.problem)
+          if (!service.voice.connected) return
+          check(!widget.canDictate, "Dictation available during a call")
+          service.voice.mute()
+          break
+        case 35:
+          if (service.voice.phase !== "muted") return
+          widget.close()
+          check(widget.calling, "Closing the panel ended the call")
+          service.voice.toggle(widget)
+          break
+        case 36:
+          if (widget.calling) return
+          check(!widget.problem, "Hangup failed")
           console.log("PANEL TEST PASSED")
           Qt.quit()
           break

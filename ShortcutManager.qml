@@ -4,9 +4,8 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import "ShortcutModel.js" as Model
 
-// Keeps the dictation shortcut bound in Hyprland while the plugin is loaded,
-// from the widget's `dictationShortcut` setting, as OmaCal keeps its quick
-// add. With `hold`, the key dictates while it is held down. A shortcut already taken by something else is refused, never stolen;
+// One manager per shortcut. Only dictation supports holding the key.
+// A shortcut already taken by something else is refused, never stolen;
 // an empty setting unbinds it. It is bound again when Hyprland reloads its
 // config, and released when the plugin unloads.
 Item {
@@ -14,6 +13,7 @@ Item {
 
   property string value: Model.DEFAULT
   property bool hold: false
+  property bool calling: false
   readonly property string ownerId: Model.uuid()
   property string registered: ""
   property string candidate: ""
@@ -37,7 +37,7 @@ Item {
     busy = false
     problem = reason
     takenBy = holder || ""
-    console.warn("pomartel.dot-companion: dictation shortcut", candidate, reason, takenBy)
+    console.warn("pomartel.dot-companion: shortcut", candidate, reason, takenBy)
   }
 
   function apply(next) {
@@ -54,9 +54,9 @@ Item {
   function checkBindings(text, code) {
     if (code !== 0 || !text.trim()) { fail("unreadable"); return }
     var list = Model.bindings(text)
-    var taken = Model.conflict(list, Model.parse(candidate))
+    var taken = Model.conflict(list, Model.parse(candidate), calling)
     if (taken) { fail("conflict", taken.description || ""); return }
-    registerBinding.command = ["hyprctl", "eval", Model.registerCode(list, registered, candidate, ownerId, hold)]
+    registerBinding.command = ["hyprctl", "eval", Model.registerCode(list, registered, candidate, ownerId, hold, calling)]
     registerBinding.running = true
   }
 
@@ -66,7 +66,7 @@ Item {
   Component.onCompleted: if (enabled) applyLater.restart()
   Component.onDestruction: {
     if (recording) Quickshell.execDetached(["hyprctl", "eval", Model.endRecordCode()])
-    if (registered) Quickshell.execDetached(["hyprctl", "eval", Model.releaseCode(registered, ownerId)])
+    if (registered) Quickshell.execDetached(["hyprctl", "eval", Model.releaseCode(registered, ownerId, calling)])
   }
 
   Timer {

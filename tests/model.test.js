@@ -176,6 +176,14 @@ assert.strictEqual(Shortcut.registerCode(binds, "SUPER + SHIFT + PERIOD", "", "o
 assert.strictEqual(Shortcut.registerCode(binds, "", "SUPER + D", "o", true),
   'hl.unbind("SUPER + SHIFT + PERIOD"); o.bind_hold("SUPER + D", "Dictate to the Dot", "omarchy-shell pomartel.dot-companion dictateStart", '
   + '"Send the dictation to the Dot", "omarchy-shell pomartel.dot-companion dictateStop"); _G.__dot_companion_shortcut_owner = "o"')
+const calls = Shortcut.bindings("bind\n\tmodmask: 64\n\tsubmap: \n\tkey: D\n\tdescription: Call the Dot\n")
+assert.ok(Shortcut.conflict(calls, Shortcut.parse("SUPER + D")))
+assert.strictEqual(Shortcut.conflict(calls, Shortcut.parse("SUPER + D"), true), null)
+assert.ok(Shortcut.conflict(binds, Shortcut.parse("SUPER + SHIFT + PERIOD"), true))
+assert.ok(!Shortcut.registerCode(calls, "", "F9", "d").includes("unbind"))
+assert.ok(Shortcut.registerCode(binds, "", "F8", "c", false, true).startsWith(
+  'hl.bind("F8", hl.dsp.exec_cmd("omarchy-shell pomartel.dot-companion call")'))
+assert.ok(Shortcut.releaseCode("F8", "c", true).includes("__dot_companion_shortcut_owner_call"))
 const held = Shortcut.bindings("bind\n\tmodmask: 64\n\tsubmap: \n\tkey: D\n\tdescription: Send the dictation to the Dot\n")
 assert.strictEqual(Shortcut.conflict(held, Shortcut.parse("SUPER + D")), null)
 assert.ok(Shortcut.registerCode(held, "SUPER + D", "SUPER + D", "o", false).startsWith('hl.unbind("SUPER + D"); hl.bind("SUPER + D"'))

@@ -115,6 +115,7 @@ Item {
   function registerWidget(widget) { if (widgets.indexOf(widget) < 0) widgets = widgets.concat([widget]) }
   function unregisterWidget(widget) {
     widgets = widgets.filter(function(w) { return w !== widget })
+    if (!widgets.length) voice.stop()
     if (dictationOwner === widget) {
       starter.done = null
       stopper.done = null
@@ -136,7 +137,7 @@ Item {
   property bool stopRequested: false
 
   function beginDictation(widget, done) {
-    if (!account || signedOut || dictationOwner || starter.running || stopper.running) return false
+    if (!account || signedOut || voice.active || dictationOwner || starter.running || stopper.running) return false
     dictationOwner = widget
     stopRequested = false
     starter.done = done
@@ -582,6 +583,7 @@ Item {
   property bool restored: false
 
   function clearConversation(preserveDraft) {
+    voice.stop()
     if (preserveDraft) flushDraft()
     generation++
     room = ""
@@ -1030,7 +1032,20 @@ Item {
     hold: root.dictationShortcutHeld
   }
 
+  property alias voice: voiceSession
+  Voice { id: voiceSession; service: root }
+  property alias callShortcut: callManager
+  ShortcutManager {
+    id: callManager
+    calling: true
+    enabled: root.shell !== null
+    value: root.widgets.length && root.widgets[0].settings ? String(root.widgets[0].settings.callShortcut || "") : ""
+  }
+
   ShellIpc {
+    function call(): void { voice.toggle(root.focusedWidget()) }
+    function hangup(): void { voice.stop() }
+    function mute(): void { voice.mute() }
     target: "pomartel.dot-companion"
     function sent(): void { root.sent() }
     // A standalone send has a receipt too. Treat it as local on the

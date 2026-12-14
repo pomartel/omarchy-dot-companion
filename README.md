@@ -6,6 +6,7 @@ your Dot replies.
 
 ![Dot Companion on the Omarchy bar, with an animated pet above a conversation about what's for dinner.](screenshots/readme.png)
 
+- Call your Dot from the panel or with a global shortcut.
 - Send messages, follow links, and react to replies.
 - Use **+** beside the message box to share photos, files, or screenshots.
 - Choose whether replies appear in the panel or as desktop notifications.
@@ -27,7 +28,8 @@ same conversation.
 - A ChatGPT account with a Dot.
 - [Codex](https://developers.openai.com/codex/cli) signed in to that account
   with `codex login`. An API key alone won't work.
-- For voice input, set up dictation in Omarchy under
+- For calls, install Node.js 22 or newer and Chromium or Brave.
+- For dictation, set up dictation in Omarchy under
   **Setup → Defaults → Dictation**.
 
 OpenAI does not make or endorse this plugin. It uses the same private
@@ -52,6 +54,18 @@ it expires, the plugin asks Codex to renew it and never writes the file itself. 
 3. Under **Notifications → Show in**, choose **Panel** or **System notification**.
 4. If your Dot has a pet, select **Panel and bar → Bar icon → The Dot's pet**
    to replace the cloud.
+
+### Call from anywhere
+
+Click the phone in the upper right to call your Dot. Use the microphone
+button to mute or unmute and the red phone to hang up. Closing the panel
+keeps the call going. The phone on the bar opens the controls again.
+
+In **Settings → Voice calls → Shortcut**, press a free key combination.
+Press it once to call from any workspace and again to hang up. Backspace
+or Delete clears it. The plugin binds it in Hyprland at runtime and leaves
+your configuration files alone. Calls and dictation use separate shortcuts
+and cannot use the microphone at the same time.
 
 ### Dictate from anywhere
 
@@ -80,6 +94,7 @@ for eight seconds.
 | `notifications` | `"replies"` | `"replies"` to messages sent from here, `"always"` for every Dot message, `"off"` |
 | `replyIn` | `"plugin"` | `"plugin"` opens the panel, `"system"` sends a desktop notification |
 | `replyTimeout` | `8` | 1–600 seconds for the panel, 8–30 for system notifications, `0` to keep open |
+| `callShortcut` | None | A key combination such as `"SUPER + SHIFT + PERIOD"` |
 | `dictationShortcut` | None | A key combination such as `"SUPER + PERIOD"` or a function key such as `"F9"` |
 | `dictationShortcutMode` | Toggle | `"hold"` dictates while the shortcut is held down |
 | `barIcon` | Cloud | `"pet"` shows the Codex pet on the bar |
@@ -92,6 +107,9 @@ for eight seconds.
 ```sh
 omarchy-shell pomartel.dot-companion toggle         # open or close the panel
 omarchy-shell pomartel.dot-companion settings       # open or close the settings
+omarchy-shell pomartel.dot-companion call           # call or hang up
+omarchy-shell pomartel.dot-companion mute           # mute or unmute
+omarchy-shell pomartel.dot-companion hangup         # end an active call
 omarchy-shell pomartel.dot-companion dictate        # start or stop dictation
 omarchy-shell pomartel.dot-companion dictateStart   # or start and stop separately
 omarchy-shell pomartel.dot-companion dictateStop
@@ -100,6 +118,14 @@ omarchy-shell pomartel.dot-companion refresh        # read the conversation agai
 ```
 
 ## Privacy
+
+Starting a call opens the default microphone. A separate headless Chromium
+or Brave process uses a local page and a temporary profile under
+`$XDG_RUNTIME_DIR`. Node.js sets up the call with ChatGPT using the Codex
+session. The browser exchanges audio with OpenAI over WebRTC. Muting sends
+silence. Hanging up closes the browser and removes its temporary profile.
+The plugin does not save audio. ChatGPT may show a call and its summary
+in your conversation, which the plugin caches like other messages.
 
 Messages and files go through `chatgpt.com`. Adding files queues them for
 upload, up to three at a time, even if you never send the message. Removing
@@ -146,6 +172,7 @@ conversation are not touched.
 
 ```sh
 node tests/model.test.js     # message model and Markdown
+node tests/voice.test.mjs    # local WebRTC with simulated audio (append chromium to use it)
 bash tests/dot.test.sh       # dot.sh against a fake ChatGPT
 bash tests/panel.test.sh     # QML tests in headless Sway
 omarchy plugin validate .

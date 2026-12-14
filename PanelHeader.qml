@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
 import qs.Commons as Commons
@@ -19,7 +20,7 @@ Item {
   // The Dot as a Codex pet, for the widget to have it perform.
   readonly property alias pet: pet
 
-  height: badge.y + badge.height
+  height: Math.max(badge.y + badge.height, phone.y + phone.height)
   // Whatever room an avatar leaves around itself, the Dot stands this far from
   // the top, and `figure` is where it ends.
   readonly property real gap: Style.space(8)
@@ -196,6 +197,75 @@ Item {
       onClicked: root.widget.toggleSettings()
     }
     PanelToolTip { visible: backArea.containsMouse; text: root.strings.t("back") }
+  }
+  component CallButton: Rectangle {
+    id: control
+    required property string glyph
+    required property string label
+    property bool red: false
+    signal pressed()
+    width: Style.space(34)
+    height: width
+    radius: width / 2
+    color: red ? "#dc3445" : hit.containsMouse ? Style.hoverFillFor(Commons.Color.popups.text, Commons.Color.accent)
+      : Commons.Color.popups.background
+    border.width: red ? 0 : 1
+    border.color: Util.alpha(Commons.Color.popups.text, 0.18)
+    Accessible.role: Accessible.Button
+    Accessible.name: label
+    Accessible.onPressAction: pressed()
+    Text {
+      anchors.centerIn: parent
+      text: control.glyph
+      font.pixelSize: Style.space(19)
+      color: control.red ? "white" : Commons.Color.popups.text
+    }
+    MouseArea {
+      id: hit
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: control.pressed()
+    }
+    PanelToolTip { visible: hit.containsMouse; text: control.label }
+  }
+
+  CallButton {
+    id: phone
+    anchors.right: parent.right
+    y: Math.max(0, back.y + (back.height - height) / 2)
+    visible: !!root.widget.voice && (root.widget.calling || (!root.widget.settingsOpen && !root.widget.signedOut))
+    red: root.widget.calling
+    glyph: red ? "\u{F03F5}" : "\u{F03F2}"
+    label: root.strings.t(red ? "hangup" : "startCall")
+    onPressed: root.widget.voice.toggle(root.widget)
+  }
+  CallButton {
+    visible: !!root.widget.voice && root.widget.voice.connected
+    anchors.right: phone.left
+    anchors.rightMargin: Style.space(6)
+    anchors.verticalCenter: phone.verticalCenter
+    readonly property bool muted: !!root.widget.voice && root.widget.voice.phase === "muted"
+    glyph: muted ? "\u{F036D}" : "\u{F036C}"
+    label: root.strings.t(muted ? "unmute" : "mute")
+    onPressed: root.widget.voice.mute()
+  }
+  Rectangle {
+    visible: root.widget.calling && !root.widget.settingsOpen
+    anchors.left: parent.left
+    anchors.verticalCenter: phone.verticalCenter
+    radius: height / 2
+    width: clock.implicitWidth + Style.space(20)
+    height: Style.space(28)
+    color: Commons.Color.popups.background
+    Text {
+      id: clock
+      anchors.centerIn: parent
+      text: root.widget.voice && root.widget.voice.connected ? root.widget.voice.duration : "…"
+      color: Commons.Color.popups.text
+      font.family: Style.font.family
+      font.pixelSize: Style.font.body
+    }
   }
   // The Dot itself opens the same menu.
   MouseArea {

@@ -17,6 +17,7 @@
 #   dot.sh react ROOM MESSAGE EMOJI react to a message with one of the six
 #                                   reactions, in place of the one there was
 #   dot.sh unreact ROOM MESSAGE     take back the reaction to a message
+#   dot.sh voice [ROOM]             start a call, read mute and stop from stdin
 #   dot.sh check                    verify the connection
 # For the plugin itself:
 #   dot.sh send-receipt ...         as send, but prints {id, room} of the
@@ -219,7 +220,7 @@ id_pattern='^[a-zA-Z0-9_~-]+$'
 # and from the Dot's profile, read at once: dot_name, avatar_url, pet_id and
 # presence (whether it is paused and when it last checked in, as JSON).
 find_room() {
-  local identity dot profile
+  local identity profile
   request "$api/tbo/primary" ||
     stop $? 'The ChatGPT account of Codex could not be reached.'
   identity=$(jq -er '.selection | select(.available == true) |
@@ -498,6 +499,15 @@ case ${1:-} in
   gaze)
     [[ ${2:-} =~ ^[a-z0-9][a-z0-9-]{0,40}$ ]] || exit 1
     find_gaze "$2" || { touch -d '6 days ago' -- "$cache/pet-$2.gaze.checked" 2>/dev/null; exit 1; }
+    ;;
+  voice)
+    need_session
+    find_room
+    [[ $dot =~ $id_pattern && ( -z ${2:-} || $room == "$2" ) ]] || exit 1
+    # Only the signalling helper sees the session, never the browser.
+    browser=$(command -v chromium || command -v brave) || exit 6
+    command -v node >/dev/null || exit 6
+    exec node "$(dirname -- "$0")/voice.mjs" "$dot" "$browser" 3<<<"$headers"
     ;;
   check)
     need_session

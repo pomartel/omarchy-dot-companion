@@ -143,6 +143,20 @@ echo "opened $1" >>"$XDG_RUNTIME_DIR/events"
 STUB
 echo fixture >"$XDG_RUNTIME_DIR/fixture.txt"
 for i in {1..16}; do echo fixture >"$XDG_RUNTIME_DIR/batch$i.txt"; done
+# Replace the browser and signalling worker. The test never opens a microphone.
+cat >"$work/bin/node" <<'SH'
+#!/bin/bash
+[[ $1 == */voice.mjs && $2 == aeon ]] || exit 1
+echo live
+while read -r action; do
+  case $action in
+    mute) echo muted ;;
+    stop) exit 0 ;;
+  esac
+done
+exit 1
+SH
+touch "$work/bin/chromium"
 chmod +x "$work/bin/"*
 mkdir -p "$XDG_CONFIG_HOME/omarchy/defaults"
 echo hex >"$XDG_CONFIG_HOME/omarchy/defaults/dictation"
