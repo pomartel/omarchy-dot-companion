@@ -419,7 +419,7 @@ BarWidget {
       visible: root.calling
       text: root.voice && root.voice.phase === "muted" ? "\u{F036D}" : "\u{F03F2}"
       color: "#22c55e"
-      font.pixelSize: Style.bar.iconCanvas
+      font.pixelSize: Style.bar.iconFont
       SequentialAnimation on opacity {
         running: root.calling && root.voice.phase === "connecting" && Style.duration(550) > 0
         loops: Animation.Infinite
