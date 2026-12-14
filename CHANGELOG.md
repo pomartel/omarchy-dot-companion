@@ -10,7 +10,8 @@ Notable changes to Dot Companion. The version follows
 - While a call connects, the phone pulses at the same pace as the cloud waiting for a reply.
 - The pet stays visible on the bar at rest, including after a call.
 - The phone and muted microphone icons now use the bar’s standard icon font size.
-- The phone icon on the bar stays green throughout a call, even when muted.
+- The phone pulses amber while ringing and turns solid green once connected,
+  even when the microphone is muted.
 - The call button uses the same outlined handset as chatgpt.com.
 - Messages fade to black as they scroll behind the Dot, as on chatgpt.com.
 - Call your Dot from the panel, or from anywhere with a shortcut that leaves

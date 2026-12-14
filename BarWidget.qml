@@ -424,12 +424,13 @@ BarWidget {
     Text {
       anchors.centerIn: parent
       id: callIcon
+      readonly property bool connecting: root.calling && root.voice.phase === "connecting"
       visible: root.calling
       text: root.voice && root.voice.phase === "muted" ? "\u{F036D}" : "\u{F03F2}"
-      color: "#22c55e"
+      color: connecting ? "#f59e0b" : "#22c55e"
       font.pixelSize: Style.bar.iconFont
       Pulse on opacity {
-        active: root.calling && root.voice.phase === "connecting"
+        active: callIcon.connecting
         onRunningChanged: if (!running) callIcon.opacity = 1
       }
     }
