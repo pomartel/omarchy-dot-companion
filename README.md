@@ -69,7 +69,7 @@ When the call ends, playback returns to its previous level unless you
 adjusted that stream during the call. Calls also work without `pactl`.
 
 In **Settings → Voice calls → Shortcut**, press a free key combination.
-Press it once to call from any workspace and again to hang up. Backspace
+Press it once to call without opening the panel and again to hang up. Backspace
 or Delete clears it. The plugin binds it in Hyprland at runtime and leaves
 your configuration files alone. Calls and dictation use separate shortcuts
 and cannot use the microphone at the same time.

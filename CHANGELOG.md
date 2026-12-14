@@ -6,6 +6,9 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- Starting a call with the shortcut leaves the panel closed. The phone
+  button’s tooltip now reads “Start a call”.
+
 - You hear a ringing tone while the call connects. Hanging up resets the
   controls immediately, even while the call is still connecting.
 

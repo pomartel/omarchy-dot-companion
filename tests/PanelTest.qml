@@ -931,11 +931,13 @@ ShellRoot {
           widget.close()
           replyStage.setText("0")
           service.voice.toggle(widget)
-          check(widget.panelOpen && widget.calling, "Call did not open the panel")
+          check(!widget.panelOpen && widget.calling, "The call shortcut opened the panel")
           break
         case 34:
           if (!widget.calling) throw Error("Call failed: " + widget.problem)
           if (!service.voice.connected) return
+          check(!widget.panelOpen, "Connecting opened the panel")
+          widget.open()
           check(!widget.canDictate, "Dictation available during a call")
           service.voice.mute()
           break
@@ -950,6 +952,17 @@ ShellRoot {
           check(!widget.calling, "A late worker update revived a stopped call")
           if (service.voice.finishing) return
           check(!widget.problem, "Hangup failed")
+          widget.open()
+          service.voice.toggle(widget)
+          check(widget.panelOpen && widget.calling, "The call shortcut closed the panel")
+          break
+        case 37:
+          if (!service.voice.connected) return
+          check(widget.panelOpen, "Connecting closed the panel")
+          service.voice.stop()
+          break
+        case 38:
+          if (service.voice.finishing) return
           console.log("PANEL TEST PASSED")
           Qt.quit()
           break

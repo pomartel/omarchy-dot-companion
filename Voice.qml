@@ -17,10 +17,6 @@ Item {
   function toggle(widget) {
     if (active) { stop(); return }
     if (!widget) return
-    widget.open()
-    if (widget.settingsOpen) widget.toggleSettings()
-    widget.menuOpen = false
-    widget.addMenuOpen = false
     if (service.dictationOwner || !service.account || service.signedOut || service.offline) {
       widget.callError(service.dictationOwner ? "callBusy" : "callFailed")
       return
