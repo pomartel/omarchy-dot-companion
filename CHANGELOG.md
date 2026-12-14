@@ -6,6 +6,7 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- The phone icon on the bar stays green throughout a call, even when muted.
 - The call button uses the same outlined handset as chatgpt.com.
 - Messages fade to black as they scroll behind the Dot, as on chatgpt.com.
 - Call your Dot from the panel, or from anywhere with a shortcut that leaves
