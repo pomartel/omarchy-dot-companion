@@ -233,7 +233,8 @@ Item {
   CallButton {
     id: phone
     anchors.right: parent.right
-    y: Math.max(0, back.y + (back.height - height) / 2)
+    // The header starts at the top border but is inset on the right.
+    y: Style.spacing.popupPadding
     visible: !!root.widget.voice && (root.widget.calling || (!root.widget.settingsOpen && !root.widget.signedOut))
     red: root.widget.calling
     glyph: red ? "\u{F03F5}" : "\u{F03F2}"

@@ -1,11 +1,37 @@
 import assert from "node:assert/strict"
 import {EventEmitter} from "node:events"
-import {browser, call} from "../voice.mjs"
+import {browser, call, lowerPlayback} from "../voice.mjs"
+
+// Keep the two channels independent, skip paused players, and respect
+// manual volume changes, recycled IDs and streams created during a call.
+const players = [1, 2, 3, 4, 5].map(index => ({
+  index, properties: {"application.name": "Player", "object.serial": index},
+  volume: {left: {value: 60000}, right: {value: 40000}}
+}))
+players[3].corked = true
+players[4].properties["media.role"] = "phone"
+const restore = await lowerPlayback(async (command, id, left, right) => {
+  if (command === "-f") return JSON.stringify(players)
+  assert.equal(command, "set-sink-input-volume")
+  const volume = players[Number(id) - 1].volume
+  volume.left.value = Number(left)
+  volume.right.value = Number(right)
+})
+const leftLevels = () => players.map(p => p.volume.left.value)
+assert.deepEqual(leftLevels(), [30000, 30000, 30000, 60000, 60000])
+assert.equal(players[0].volume.right.value, 20000)
+players[1].volume.left.value = 50000
+players[2].properties["object.serial"] = 100
+players.push({...players[2], index: 6})
+await restore()
+assert.deepEqual(leftLevels(), [60000, 50000, 30000, 60000, 60000, 30000])
+assert.equal(players[0].volume.right.value, 40000)
 
 // Cancel while ChatGPT allocates the call, or fail to attach. Both must stop it.
 for (const cancel of [true, false]) {
   const controls = new EventEmitter()
   const paths = []
+  let restored = false
   const result = call(controls, async () => ({run: async () => "offer", close() {}}), async path => {
     paths.push(path)
     if (!path) {
@@ -13,9 +39,10 @@ for (const cancel of [true, false]) {
       return new Response("answer", {headers: {location: "/calls/test"}})
     }
     if (path.endsWith("attach")) throw Error("attach")
-  }, assert.fail)
+  }, assert.fail, async () => () => { restored = true })
   if (cancel) await result
   else await assert.rejects(result, /attach/)
+  assert.ok(restored)
   assert.deepEqual(paths, cancel ? ["", "/test/stop"] : ["", "/test/attach", "/test/stop"])
 }
 

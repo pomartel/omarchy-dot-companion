@@ -61,6 +61,11 @@ Click the phone in the upper right to call your Dot. Use the microphone
 button to mute or unmute and the red phone to hang up. Closing the panel
 keeps the call going. The phone on the bar opens the controls again.
 
+With `pactl` (from `libpulse`), starting a call halves the volume of
+applications already playing audio. The speaker volume stays the same.
+When the call ends, playback returns to its previous level unless you
+adjusted that stream during the call. Calls also work without `pactl`.
+
 In **Settings → Voice calls → Shortcut**, press a free key combination.
 Press it once to call from any workspace and again to hang up. Backspace
 or Delete clears it. The plugin binds it in Hyprland at runtime and leaves

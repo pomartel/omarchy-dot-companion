@@ -6,6 +6,9 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- Calls turn down other playback until you hang up. The phone button has
+  even margins, and the call duration and summary share a bubble.
+
 - Call your Dot from the panel or with a global shortcut. Mute the
   microphone or hang up from the panel, even after switching workspaces.
 

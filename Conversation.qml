@@ -352,6 +352,8 @@ ListView {
     HoverHandler { id: entryHover }
     // Reading `sig` has this looked up again when what came with it changes.
     readonly property var attached: sig !== "" && root.files[mid] ? root.files[mid] : []
+    // The call and its summary share one bubble, including while the summary is pending.
+    readonly property var call: attached.find(function(file) { return file.kind === "call" }) || null
     readonly property real room: Math.floor(width * 0.86)
     readonly property color fill: dot ? root.dotFill : Commons.Color.accent
     readonly property color ink: dot ? Commons.Color.popups.text : Commons.Color.popups.background
@@ -375,7 +377,7 @@ ListView {
     }
 
     Repeater {
-      model: entry.attached
+      model: entry.call ? entry.attached.filter(function(file) { return file !== entry.call }) : entry.attached
 
       Item {
         id: piece
@@ -499,7 +501,7 @@ ListView {
           }
         }
 
-        // A link, a call, or an image that could not be shown: named.
+        // A link or an image that could not be shown: named.
         Rectangle {
           id: chip
           visible: !piece.pictured && !piece.isFile
@@ -518,8 +520,6 @@ ListView {
             elide: Text.ElideMiddle
             textFormat: Text.PlainText
             text: piece.host ? root.strings.t("loadImage").arg(piece.host)
-              : piece.modelData.kind === "call"
-              ? "\u{F03F2}  " + (root.strings ? root.strings.t("call").arg(root.duration(piece.modelData.seconds)) : "")
               : (piece.modelData.kind === "link" ? "\u{F0337}  " : "\u{F0214}  ") + piece.modelData.name
             color: entry.ink
             font.family: Style.font.family
@@ -547,26 +547,41 @@ ListView {
         }
 
         // A message without text takes its reactions on what came with it.
-        Reactions { message: entry; active: piece.index === 0 && entry.html === "" }
+        Reactions { message: entry; active: piece.index === 0 && entry.html === "" && !entry.call }
       }
     }
 
     Rectangle {
       id: bubble
       readonly property real sidePadding: Style.space(12)
-      visible: entry.html !== ""
+      visible: entry.html !== "" || !!entry.call
       anchors.right: entry.dot ? undefined : parent.right
-      width: body.width + sidePadding * 2
-      height: body.height + Style.space(8) * 2
+      width: Math.max(body.width, callLabel.width) + sidePadding * 2
+      height: (entry.html !== "" ? body.y + body.height : callLabel.y + callLabel.height) + Style.space(8)
       radius: Math.min(height / 2, Style.space(17))
       color: entry.fill
+
+      Text {
+        id: callLabel
+        visible: !!entry.call
+        x: bubble.sidePadding
+        y: Style.space(8)
+        width: Math.min(implicitWidth, entry.room - bubble.sidePadding * 2)
+        textFormat: Text.PlainText
+        text: entry.call && root.strings ? "\u{F03F2}  " + root.strings.t("call").arg(root.duration(entry.call.seconds)) : ""
+        color: entry.ink
+        font.family: root.textFamily
+        font.pixelSize: Style.font.bodySmall
+        font.weight: Font.DemiBold
+      }
 
       // Its text can be selected, as on chatgpt.com, without taking the
       // keyboard from the message box.
       TextEdit {
         id: body
+        visible: entry.html !== ""
         x: bubble.sidePadding
-        y: Style.space(8)
+        y: callLabel.y + (entry.call ? callLabel.height + Style.space(4) : 0)
         // Its width on one line fits the bubble to a short message.
         width: Math.min(Math.ceil(implicitWidth), entry.room - bubble.sidePadding * 2)
         wrapMode: TextEdit.Wrap
@@ -601,7 +616,7 @@ ListView {
         }
       }
 
-      Reactions { message: entry; active: entry.html !== "" }
+      Reactions { message: entry; active: bubble.visible }
     }
   }
 

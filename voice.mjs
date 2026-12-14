@@ -1,11 +1,52 @@
 // One call per process. Quickshell owns stdin. A closed pipe ends the call,
 // even if the panel disappeared during setup. No server or debugging port.
-import {spawn} from "node:child_process"
+import {execFile, spawn} from "node:child_process"
 import {mkdtempSync, readFileSync, rmSync} from "node:fs"
 import {createInterface} from "node:readline"
 import {isAbsolute} from "node:path"
 import {setTimeout as delay} from "node:timers/promises"
+import {promisify} from "node:util"
 import {pathToFileURL} from "node:url"
+
+// Snapshot playback before the call browser exists. Keep the sink, filters,
+// other calls and any changes the listener makes during the call alone.
+const execute = promisify(execFile)
+async function pactl(...args) {
+  const {stdout} = await execute("pactl", args, {timeout: 1500})
+  return stdout
+}
+
+export async function lowerPlayback(run = pactl) {
+  async function streams() {
+    try { return JSON.parse(await run("-f", "json", "list", "sink-inputs")) }
+    catch { return [] }
+  }
+  const saved = new Map()
+  const levels = stream => Object.values(stream.volume).map(channel => channel.value)
+  const set = (stream, values) => run("set-sink-input-volume", String(stream.index), ...values.map(String))
+  await Promise.all((await streams()).map(async stream => {
+    const props = stream.properties
+    if (stream.corked || stream.mute || !props["application.name"] || props["node.virtual"] === "true"
+        || /^(phone|communication|event|notification|production)$/i.test(props["media.role"])) return
+    const original = levels(stream)
+    if (!original.some(Boolean)) return
+    const reduced = original.map(value => Math.round(value / 2))
+    try {
+      await set(stream, reduced)
+      saved.set(stream.index, {original, reduced, serial: props["object.serial"]})
+    } catch { /* A stream can disappear at any time. */ }
+  }))
+  return async () => {
+    if (!saved.size) return
+    await Promise.all((await streams()).map(async stream => {
+      const prior = saved.get(stream.index)
+      if (!prior || prior.serial !== stream.properties["object.serial"]) return
+      const current = levels(stream)
+      if (current.length !== prior.reduced.length || current.some((v, i) => Math.abs(v - prior.reduced[i]) > 1)) return
+      try { await set(stream, prior.original) } catch { /* The player closed. */ }
+    }))
+  }
+}
 
 export async function browser(binary, flags = []) {
   const runtime = process.env.XDG_RUNTIME_DIR
@@ -68,7 +109,8 @@ export async function browser(binary, flags = []) {
   }
 }
 
-export async function call(controls, open, post, report) {
+export async function call(controls, open, post, report, lower) {
+  let restore
   let media, path, ending = false, connected = false
   function stop() {
     ending = true
@@ -82,6 +124,8 @@ export async function call(controls, open, post, report) {
     }
   })
   try {
+    if (lower) restore = await lower()
+    if (ending) return
     media = await open()
     if (ending) return
     const sdp = await media.run("offer()")
@@ -110,7 +154,7 @@ export async function call(controls, open, post, report) {
     if (!ending) throw error
   } finally {
     stop()
-    if (path) await post(path + "/stop", {})
+    await Promise.all([restore?.(), path && post(path + "/stop", {})])
   }
 }
 
@@ -131,7 +175,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   for (const signal of ["SIGTERM", "SIGINT"]) process.once(signal, () => controls.close())
   process.stdout.on("error", () => controls.close())
   try {
-    await call(controls, () => browser(process.argv[3]), post, state => console.log(state))
+    await call(controls, () => browser(process.argv[3]), post, state => console.log(state), lowerPlayback)
   } catch (error) {
     process.exitCode = error.message === "media" ? 2 : 1
   } finally {
