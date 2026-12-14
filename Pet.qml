@@ -67,9 +67,8 @@ Item {
     cheering: {row: 8, frames: 6, ms: 160}
   })
   readonly property var current: animations[act] || animations[mood] || animations.idle
-  // AnimatedSprite tells nothing of its loading: a small Image of the same
-  // file says whether the sheet is there.
-  readonly property bool ready: probe.status === Image.Ready
+  // A stopped AnimatedSprite can be blank until it first runs.
+  readonly property bool ready: still.status === Image.Ready
 
   // Where it is drawn at rest, from its head to its feet, shrunk as it is.
   readonly property bool measured: opaque.measured
@@ -98,11 +97,14 @@ Item {
   }
 
   Image {
-    id: probe
-    visible: false
+    id: still
+    anchors.fill: parent
+    visible: !sprite.running && root.gazeFrame < 0
+    scale: root.fit
+    transformOrigin: Item.Bottom
     asynchronous: true
     source: sprite.source
-    sourceSize: Qt.size(8, 8)
+    sourceClipRect: Qt.rect(0, 0, root.frameWidth, root.frameHeight)
   }
 
   // Looking, it holds the frame of that direction.
@@ -128,7 +130,7 @@ Item {
 
   AnimatedSprite {
     id: sprite
-    visible: root.gazeFrame < 0
+    visible: running && root.gazeFrame < 0
     anchors.fill: parent
     scale: root.fit
     transformOrigin: Item.Bottom
