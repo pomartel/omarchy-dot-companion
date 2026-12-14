@@ -9,11 +9,41 @@ const output = document.querySelector("audio")
 let mic
 peer.ontrack = ({track}) => { output.srcObject = new MediaStream([track]) }
 
+// A local ringback tone. Route it only to the speakers and keep the
+// microphone silent until the WebRTC channel opens.
+let ring
+function ringback() {
+  const context = new AudioContext()
+  const buffer = context.createBuffer(1, context.sampleRate * 4, context.sampleRate)
+  const samples = buffer.getChannelData(0)
+  for (let i = 0; i < context.sampleRate * 1.5; i++) {
+    const t = i / context.sampleRate
+    const fade = Math.min(1, t / 0.025, (1.5 - t) / 0.05)
+    samples[i] = 0.07 * fade * (Math.sin(2 * Math.PI * 440 * t) + Math.sin(2 * Math.PI * 480 * t))
+  }
+  const source = context.createBufferSource()
+  source.buffer = buffer
+  source.loop = true
+  source.connect(context.destination)
+  source.start()
+  return source
+}
+channel.onopen = () => {
+  if (ring) {
+    ring.stop()
+    ring.context.close()
+    ring = null
+  }
+  mic.enabled = true
+}
+
 async function offer() {
+  try { ring = ringback() } catch { /* A missing audio output must not block the call. */ }
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}
   })
   mic = stream.getAudioTracks()[0]
+  mic.enabled = false
   peer.addTrack(mic, stream)
   await peer.setLocalDescription(await peer.createOffer())
   return peer.localDescription.sdp

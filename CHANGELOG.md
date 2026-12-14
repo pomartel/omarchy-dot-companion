@@ -6,6 +6,9 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- You hear a ringing tone while the call connects. Hanging up resets the
+  controls immediately, even while the call is still connecting.
+
 - Calls turn down other playback until you hang up. The phone button has
   even margins, and the call duration and summary share a bubble.
 

@@ -6,6 +6,8 @@ Item {
   id: root
   required property var service
   property string phase: ""
+  // An old worker can still be releasing its call after the controls reset.
+  property bool finishing: false
   readonly property bool active: phase !== ""
   readonly property bool connected: phase === "live" || phase === "muted"
   property double started: 0
@@ -26,11 +28,13 @@ Item {
     widget.problem = ""
     seconds = 0
     phase = "connecting"
-    worker.running = true
+    if (!finishing) worker.running = true
   }
   function stop() {
-    if (!active || phase === "ending") return
-    phase = "ending"
+    if (!active) return
+    phase = ""
+    if (finishing) return
+    finishing = true
     if (worker.running) worker.write("stop\n")
   }
   function mute() { if (connected) worker.write("mute\n") }
@@ -46,15 +50,22 @@ Item {
     command: [root.service.script, "voice", root.service.room]
     environment: ({DOT_COMPANION_ACCOUNT: root.service.account})
     stdinEnabled: true
-    onStarted: if (root.phase === "ending") write("stop\n")
+    onStarted: if (root.finishing) write("stop\n")
     stdout: SplitParser {
       onRead: function(data) {
-        if (root.phase === "ending" || (data !== "live" && data !== "muted")) return
+        if (root.finishing || (data !== "live" && data !== "muted")) return
         if (!root.connected) root.started = Date.now()
         root.phase = data
       }
     }
     onExited: function(code) {
+      if (root.finishing) {
+        root.finishing = false
+        // A second press can request another call while the old one exits.
+        if (root.active) { worker.running = true; return }
+        if (root.service.account) root.service.refresh()
+        return
+      }
       root.phase = ""
       var w = root.service.focusedWidget()
       if (code !== 0 && w) w.callError(code === 6 ? "callRequires" : code === 2 ? "callMic" : "callFailed")

@@ -110,11 +110,18 @@ export async function browser(binary, flags = []) {
 }
 
 export async function call(controls, open, post, report, lower) {
-  let restore
-  let media, path, ending = false, connected = false
+  let restore, media, path, connected = false
+  let ending = false, restoring, releasing
+  const wake = new AbortController()
   function stop() {
     ending = true
+    wake.abort()
     media?.close()
+    media = null
+    // Never wait for the status poll, an outstanding attach or the HTTP
+    // response before restoring local audio. Allocation may finish later.
+    if (restore) { restoring = restore(); restore = null }
+    if (path && !releasing) releasing = post(path + "/stop", {}).catch(() => null)
   }
   controls.on("close", stop)
   controls.on("line", line => {
@@ -148,13 +155,13 @@ export async function call(controls, open, post, report, lower) {
         deadline = Date.now() + 8000
         if (!connected) { connected = true; report("live") }
       }
-      await delay(350)
+      await delay(350, undefined, {signal: wake.signal})
     }
   } catch (error) {
     if (!ending) throw error
   } finally {
     stop()
-    await Promise.all([restore?.(), path && post(path + "/stop", {})])
+    await Promise.all([restoring, releasing])
   }
 }
 

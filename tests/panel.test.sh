@@ -151,7 +151,7 @@ echo live
 while read -r action; do
   case $action in
     mute) echo muted ;;
-    stop) exit 0 ;;
+    stop) echo live; sleep 0.3; exit 0 ;;
   esac
 done
 exit 1

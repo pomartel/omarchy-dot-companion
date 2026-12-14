@@ -57,7 +57,9 @@ it expires, the plugin asks Codex to renew it and never writes the file itself. 
 
 ### Call from anywhere
 
-Click the phone in the upper right to call your Dot. Use the microphone
+Click the phone in the upper right to call your Dot. A local tone rings
+until the call connects. Hanging up cuts audio immediately while the
+browser finishes closing in the background. Use the microphone
 button to mute or unmute and the red phone to hang up. Closing the panel
 keeps the call going. The phone on the bar opens the controls again.
 

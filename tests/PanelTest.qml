@@ -944,9 +944,11 @@ ShellRoot {
           widget.close()
           check(widget.calling, "Closing the panel ended the call")
           service.voice.toggle(widget)
+          check(!widget.calling && !service.voice.connected, "Hangup waited for the worker")
           break
         case 36:
-          if (widget.calling) return
+          check(!widget.calling, "A late worker update revived a stopped call")
+          if (service.voice.finishing) return
           check(!widget.problem, "Hangup failed")
           console.log("PANEL TEST PASSED")
           Qt.quit()
