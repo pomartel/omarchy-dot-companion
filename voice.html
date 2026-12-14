@@ -14,22 +14,36 @@ peer.ontrack = ({track}) => { output.srcObject = new MediaStream([track]) }
 let ring
 function ringback() {
   const context = new AudioContext()
+  const tone = 1.5
   const buffer = context.createBuffer(1, context.sampleRate * 4, context.sampleRate)
   const samples = buffer.getChannelData(0)
-  for (let i = 0; i < context.sampleRate * 1.5; i++) {
+  for (let i = 0; i < context.sampleRate * tone; i++) {
     const t = i / context.sampleRate
-    const fade = Math.min(1, t / 0.025, (1.5 - t) / 0.05)
+    const fade = Math.min(1, t / 0.025, (tone - t) / 0.05)
     samples[i] = 0.07 * fade * (Math.sin(2 * Math.PI * 440 * t) + Math.sin(2 * Math.PI * 480 * t))
   }
   const source = context.createBufferSource()
   source.buffer = buffer
   source.loop = true
   source.connect(context.destination)
-  source.start()
+  const start = context.currentTime
+  source.start(start)
+  // Recheck the playback clock at each edge so late timers never accumulate drift.
+  let previous
+  function sync() {
+    if (ring !== source) return
+    const offset = (context.currentTime - start) % buffer.duration
+    const sounding = offset < tone
+    if (sounding !== previous) ringState(sounding ? "ring" : "gap")
+    previous = sounding
+    setTimeout(sync, Math.max(10, ((sounding ? tone : buffer.duration) - offset) * 1000))
+  }
+  context.resume().then(sync)
   return source
 }
 channel.onopen = () => {
   if (ring) {
+    ringState("steady")
     ring.stop()
     ring.context.close()
     ring = null

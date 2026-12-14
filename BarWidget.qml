@@ -420,12 +420,11 @@ BarWidget {
       text: root.voice && root.voice.phase === "muted" ? "\u{F036D}" : "\u{F03F2}"
       color: button.foreground
       font.pixelSize: Style.bar.iconCanvas
-      SequentialAnimation on opacity {
-        running: root.calling && root.voice.phase === "connecting" && Style.duration(550) > 0
-        loops: Animation.Infinite
-        onRunningChanged: if (!running) callIcon.opacity = 1
-        NumberAnimation { from: 1; to: 0.35; duration: Style.duration(550); easing.type: Easing.InOutSine }
-        NumberAnimation { from: 0.35; to: 1; duration: Style.duration(550); easing.type: Easing.InOutSine }
+      readonly property bool connecting: root.calling && root.voice.phase === "connecting"
+      opacity: connecting && !root.voice.sounding && Style.duration(180) > 0 ? 0.35 : 1
+      Behavior on opacity {
+        enabled: callIcon.connecting
+        NumberAnimation { duration: Style.duration(180); easing.type: Easing.InOutSine }
       }
     }
     DotIcon {
