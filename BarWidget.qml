@@ -415,10 +415,18 @@ BarWidget {
 
     Text {
       anchors.centerIn: parent
+      id: callIcon
       visible: root.calling
       text: root.voice && root.voice.phase === "muted" ? "\u{F036D}" : "\u{F03F2}"
-      color: Commons.Color.urgent
+      color: button.foreground
       font.pixelSize: Style.bar.iconCanvas
+      SequentialAnimation on opacity {
+        running: root.calling && root.voice.phase === "connecting" && Style.duration(550) > 0
+        loops: Animation.Infinite
+        onRunningChanged: if (!running) callIcon.opacity = 1
+        NumberAnimation { from: 1; to: 0.35; duration: Style.duration(550); easing.type: Easing.InOutSine }
+        NumberAnimation { from: 0.35; to: 1; duration: Style.duration(550); easing.type: Easing.InOutSine }
+      }
     }
     DotIcon {
       visible: !root.calling && !barPet.shown
