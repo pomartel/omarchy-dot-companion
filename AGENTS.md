@@ -9,8 +9,8 @@ through the private interface of the web app, with the session Codex keeps.
 - After changing a file, run `omarchy-restart-shell`: hot reload keeps the
   old QML in cache.
 - Before committing, run the checks in the README's **Development** section:
-  `node tests/model.test.js`, `bash tests/dot.test.sh`,
-  `bash tests/panel.test.sh`, `omarchy plugin validate .` and
+  `node tests/model.test.js`, `node tests/voice.test.mjs`,
+  `bash tests/dot.test.sh`, `bash tests/panel.test.sh`, `omarchy plugin validate .` and
   `/usr/lib/qt6/bin/qmllint -I /usr/share/omarchy/shell *.qml`. Use the
   temporary import root in the README to resolve the shell's `qs.*` modules.
   For a visual change, check the result with a screenshot or

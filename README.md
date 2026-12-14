@@ -66,7 +66,8 @@ keeps the call going. The phone on the bar opens the controls again.
 With `pactl` (from `libpulse`), starting a call halves the volume of
 applications already playing audio. The speaker volume stays the same.
 When the call ends, playback returns to its previous level unless you
-adjusted that stream during the call. Calls also work without `pactl`.
+adjusted that stream during the call. Your Dot's voice keeps a volume of its
+own, separate from your browser's. Calls also work without `pactl`.
 
 In **Settings → Voice calls → Shortcut**, press a free key combination.
 Press it once to call without opening the panel and again to hang up. Backspace
@@ -130,7 +131,8 @@ Starting a call opens the default microphone. A separate headless Chromium
 or Brave process uses a local page and a temporary profile under
 `$XDG_RUNTIME_DIR`. Node.js sets up the call with ChatGPT using the Codex
 session. The browser exchanges audio with OpenAI over WebRTC. Muting sends
-silence. Hanging up closes the browser and removes its temporary profile.
+silence. Hanging up closes the browser and removes its temporary profile. The
+next call removes one left by a crash.
 The plugin does not save audio. ChatGPT may show a call and its summary
 in your conversation, which the plugin caches like other messages.
 

@@ -6,22 +6,13 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
-- When your Dot hangs up, the microphone closes and the bar icon returns
-  to normal even if the audio connection stays open.
-
-- The phone on the bar pulses while ringing and stays solid once connected.
-
-- Starting a call with the shortcut leaves the panel closed. The phone
-  button’s tooltip now reads “Start a call”.
-
-- You hear a ringing tone while the call connects. Hanging up resets the
-  controls immediately, even while the call is still connecting.
-
-- Calls turn down other playback until you hang up. The phone button has
-  even margins, and the call duration and summary share a bubble.
-
-- Call your Dot from the panel or with a global shortcut. Mute the
-  microphone or hang up from the panel, even after switching workspaces.
+- Call your Dot from the panel, or from anywhere with a shortcut that leaves
+  the panel closed. It rings until the call connects, and the call goes on
+  with the panel closed. Mute the microphone or hang up from the panel, or
+  ask your Dot to hang up.
+- A phone on the bar pulses while the call connects and stays solid during it.
+- Calls turn down other playback until you hang up.
+- A call's duration and summary share a bubble in the conversation.
 
 ## 1.0.2 — 2026-12-12
 

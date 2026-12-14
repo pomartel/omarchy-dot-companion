@@ -1,5 +1,9 @@
 import assert from "node:assert/strict"
+import {spawnSync} from "node:child_process"
 import {EventEmitter} from "node:events"
+import {mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from "node:fs"
+import {tmpdir} from "node:os"
+import {setTimeout as delay} from "node:timers/promises"
 import {browser, call, lowerPlayback} from "../voice.mjs"
 
 // Keep the two channels independent, skip paused players, and respect
@@ -23,9 +27,32 @@ assert.equal(players[0].volume.right.value, 20000)
 players[1].volume.left.value = 50000
 players[2].properties["object.serial"] = 100
 players.push({...players[2], index: 6})
+// A volume the user had already set to half is not one the call lowered.
+players[3].volume = {left: {value: 30000}, right: {value: 20000}}
 await restore()
-assert.deepEqual(leftLevels(), [60000, 50000, 30000, 60000, 60000, 30000])
+assert.deepEqual(leftLevels(), [60000, 50000, 60000, 30000, 60000, 60000])
 assert.equal(players[0].volume.right.value, 40000)
+
+// A player gone by the end of the call must not come back at half volume:
+// a silent stream in its name corrects what WirePlumber remembers.
+{
+  const player = {index: 7, properties: {"application.name": "Gone", "object.serial": 7},
+    channel_map: "mono", volume: {mono: {value: 60000}}}
+  let list = [player], ended = false
+  const end = await lowerPlayback(async (command, id, level) => {
+    if (command === "-f") return JSON.stringify(list)
+    list.find(p => p.index === Number(id)).volume.mono.value = Number(level)
+  }, prior => {
+    assert.deepEqual([prior.name, prior.value, prior.channels, prior.map], ["application.name", "Gone", 1, "mono"])
+    list = [{...player, index: 8, properties: {...player.properties, "object.serial": 8}}]
+    return () => { ended = true }
+  })
+  assert.equal(player.volume.mono.value, 30000)
+  list = []
+  await end()
+  assert.equal(list[0].volume.mono.value, 60000)
+  assert.ok(ended)
+}
 
 // Cancel while ChatGPT allocates the call, or fail to attach. Both must stop it.
 for (const cancel of [true, false]) {
@@ -44,6 +71,37 @@ for (const cancel of [true, false]) {
   else await assert.rejects(result, /attach/)
   assert.ok(restored)
   assert.deepEqual(paths, cancel ? ["", "/test/stop"] : ["", "/test/attach", "/test/stop"])
+}
+
+// A microphone button that fails ends the call with an error, not in silence.
+{
+  const controls = new EventEmitter()
+  const answers = {"offer()": "offer", "callStatus()": "connected"}
+  await assert.rejects(call(controls, async () => ({close() {}, run: async expression => {
+    if (expression.startsWith("mic.")) throw Error("mute")
+    return answers[expression]
+  }}), async () => new Response("answer", {headers: {location: "/calls/test"}}),
+  () => setImmediate(() => controls.emit("line", "mute"))), /mute/)
+}
+
+// A browser deaf to SIGTERM is killed, and the profile of a dead process goes.
+{
+  const runtime = mkdtempSync(tmpdir() + "/dot-voice-test-")
+  const before = process.env.XDG_RUNTIME_DIR
+  const binary = runtime + "/deaf"
+  writeFileSync(binary, "#!/bin/bash\ntrap '' TERM\necho $$ >" + runtime + "/pid\nwhile :; do sleep 0.1; done\n", {mode: 0o700})
+  const dead = spawnSync("true").pid
+  mkdirSync(`${runtime}/dot-voice-${dead}-old`)
+  process.env.XDG_RUNTIME_DIR = runtime
+  try {
+    await assert.rejects(browser(binary))
+    await delay(3500)
+    assert.throws(() => process.kill(Number(readFileSync(runtime + "/pid", "utf8")), 0), {code: "ESRCH"})
+    assert.deepEqual(readdirSync(runtime).filter(name => name.startsWith("dot-voice-")), [])
+  } finally {
+    process.env.XDG_RUNTIME_DIR = before
+    rmSync(runtime, {recursive: true, force: true})
+  }
 }
 
 // Two local peers, generated audio, muted speakers. No session or network API.
