@@ -21,6 +21,10 @@ Item {
   readonly property alias pet: pet
 
   height: Math.max(badge.y + badge.height, phone.y + phone.height)
+  // The conversation scrolls behind the round buttons: the theme's hover fill
+  // is translucent, so it goes over their background, not in its place.
+  readonly property color hoverFill: Qt.tint(Commons.Color.popups.background,
+    Style.hoverFillFor(Commons.Color.popups.text, Commons.Color.accent))
   // Whatever room an avatar leaves around itself, the Dot stands this far from
   // the top, and `figure` is where it ends.
   readonly property real gap: Style.space(8)
@@ -161,7 +165,7 @@ Item {
     width: Style.space(28)
     height: width
     radius: width / 2
-    color: backArea.containsMouse ? Style.hoverFillFor(Commons.Color.popups.text, Commons.Color.accent)
+    color: backArea.containsMouse ? root.hoverFill
       : Commons.Color.popups.background
     border.width: 1
     border.color: Util.alpha(Commons.Color.popups.text, backArea.containsMouse ? 0.35 : 0.18)
@@ -207,7 +211,7 @@ Item {
     width: Style.space(34)
     height: width
     radius: width / 2
-    color: red ? "#dc3445" : hit.containsMouse ? Style.hoverFillFor(Commons.Color.popups.text, Commons.Color.accent)
+    color: red ? "#dc3445" : hit.containsMouse ? root.hoverFill
       : Commons.Color.popups.background
     border.width: red ? 0 : 1
     border.color: Util.alpha(Commons.Color.popups.text, 0.18)

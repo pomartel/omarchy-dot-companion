@@ -13,6 +13,7 @@ Notable changes to Dot Companion. The version follows
 - A phone on the bar pulses while the call connects and stays solid during it.
 - Calls turn down other playback until you hang up.
 - A call's duration and summary share a bubble in the conversation.
+- The back button of the settings stays opaque under the pointer.
 
 ## 1.0.2 — 2026-12-12
 
