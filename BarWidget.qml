@@ -384,10 +384,10 @@ BarWidget {
 
   component Pulse: SequentialAnimation {
     required property bool active
-    running: active && Style.duration(2000) > 0
+    running: active && Style.duration(1750) > 0
     loops: Animation.Infinite
-    NumberAnimation { to: 0.5; duration: Style.duration(2000); easing.type: Easing.InOutSine }
-    NumberAnimation { to: 1; duration: Style.duration(2000); easing.type: Easing.InOutSine }
+    NumberAnimation { to: 0.5; duration: Style.duration(1750); easing.type: Easing.InOutSine }
+    NumberAnimation { to: 1; duration: Style.duration(1750); easing.type: Easing.InOutSine }
   }
 
   WidgetButton {

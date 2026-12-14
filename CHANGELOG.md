@@ -6,6 +6,7 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- The cloud and phone pulse a little faster.
 - While a call connects, the phone pulses at the same pace as the cloud waiting for a reply.
 - The pet stays visible on the bar at rest, including after a call.
 - The phone and muted microphone icons now use the bar’s standard icon font size.
