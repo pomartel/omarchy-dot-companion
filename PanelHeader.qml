@@ -3,6 +3,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "Icons.js" as Icons
 
 // The top of the panel, over the conversation, which scrolls under it: no
 // background, only the Dot centred above its name. The name and the Dot open
@@ -207,13 +208,15 @@ Item {
     required property string glyph
     required property string label
     property bool red: false
+    property bool ghost: false
     signal pressed()
-    width: Style.space(34)
+    width: Style.space(ghost ? 36 : 34)
     height: width
     radius: width / 2
-    color: red ? "#dc3445" : hit.containsMouse ? root.hoverFill
+    color: ghost ? (hit.containsMouse ? "#1affffff" : "transparent")
+      : red ? "#dc3445" : hit.containsMouse ? root.hoverFill
       : Commons.Color.popups.background
-    border.width: red ? 0 : 1
+    border.width: red || ghost ? 0 : 1
     border.color: Util.alpha(Commons.Color.popups.text, 0.18)
     Accessible.role: Accessible.Button
     Accessible.name: label
@@ -241,7 +244,15 @@ Item {
     y: Style.spacing.popupPadding
     visible: !!root.widget.voice && (root.widget.calling || (!root.widget.settingsOpen && !root.widget.signedOut))
     red: root.widget.calling
-    glyph: red ? "\u{F03F5}" : "\u{F03F2}"
+    ghost: !red
+    glyph: red ? "\u{F03F5}" : ""
+    PathIcon {
+      visible: phone.ghost
+      anchors.centerIn: parent
+      path: Icons.phone
+      size: Style.space(16)
+      tint: "#ededed"
+    }
     label: root.strings.t(red ? "hangup" : "startCall")
     onPressed: root.widget.voice.toggle(root.widget)
   }

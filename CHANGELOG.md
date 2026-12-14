@@ -6,6 +6,7 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- The call button uses the same outlined handset as chatgpt.com.
 - Messages fade to black as they scroll behind the Dot, as on chatgpt.com.
 - Call your Dot from the panel, or from anywhere with a shortcut that leaves
   the panel closed. It rings until the call connects, and the call goes on
