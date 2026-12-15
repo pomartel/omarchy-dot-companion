@@ -6,6 +6,8 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+## 1.1.1 — 2026-12-15
+
 - Reply notifications stay compact as they fade out.
 
 ## 1.1.0 — 2026-12-14

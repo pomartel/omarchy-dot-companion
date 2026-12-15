@@ -506,8 +506,8 @@ case ${1:-} in
     [[ $dot =~ $id_pattern && ( -z ${2:-} || $room == "$2" ) ]] || exit 1
     # Only the signalling helper sees the session, never the browser.
     browser=$(command -v chromium || command -v brave) || exit 6
-    command -v node >/dev/null || exit 6
-    exec node "$(dirname -- "$0")/voice.mjs" "$dot" "$browser" 3<<<"$headers"
+    node=$(command -v node) || exit 6
+    exec "$node" "$(dirname -- "$0")/voice.mjs" "$dot" "$browser" 3<<<"$headers"
     ;;
   check)
     need_session
