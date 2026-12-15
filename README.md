@@ -16,11 +16,8 @@ panel, dictate a message from anywhere, and get notified when your Dot replies.
 
 ## Demo
 
-[![Watch the Sunset demo (18 seconds)](screenshots/sunset.jpg)](https://sudomarchy.com/assets/video/2026/a-chatgpt-dot-plugin-for-your-omarchy-bar/demo.mp4)
+https://github.com/user-attachments/assets/d7afb2e8-e9fb-4435-8819-991bfac9852f
 
-[Watch the Sunset demo](https://sudomarchy.com/assets/video/2026/a-chatgpt-dot-plugin-for-your-omarchy-bar/demo.mp4) (18 seconds).
-I dictate “Give me a color for the sun,” then type “And for the sky?” in the
-same conversation.
 
 ## Requirements
 
