@@ -6,6 +6,8 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- Bold text that contains italics is drawn in bold, without stray asterisks.
+
 ## 1.1.1 — 2026-12-15
 
 - Reply notifications stay compact as they fade out.

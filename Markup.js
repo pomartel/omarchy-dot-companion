@@ -35,7 +35,8 @@ function render(text, rich) {
 }
 
 function inline(s) {
-  s = s.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
+  // Bold can hold italics, also at its very end: **a *b***.
+  s = s.replace(/\*\*((?:[^*\n]|\*(?!\*)|\*(?=\*\*(?!\*)))+?)\*\*(?!\*)/g, "<b>$1</b>")
   s = s.replace(/__([^_\n]+)__/g, "<b>$1</b>")
   s = s.replace(/(^|[^*\w])\*([^*\s][^*\n]*)\*(?![*\w])/g, "$1<i>$2</i>")
   s = s.replace(/~~([^~\n]+)~~/g, "<s>$1</s>")
