@@ -16,7 +16,8 @@ panel, dictate a message from anywhere, and get notified when your Dot replies.
 
 ## Demo
 
-https://github.com/user-attachments/assets/d7afb2e8-e9fb-4435-8819-991bfac9852f
+
+https://github.com/user-attachments/assets/65e1c183-fe5a-43c9-8a71-4d94aceae039
 
 
 ## Requirements
