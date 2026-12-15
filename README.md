@@ -1,8 +1,7 @@
 # Dot Companion
 
-Chat with your ChatGPT Dot from the Omarchy bar. Type in the panel,
-dictate from anywhere with a keyboard shortcut, and get notified when
-your Dot replies.
+Call your ChatGPT Dot or send a message from the Omarchy bar. Type in the
+panel, dictate a message from anywhere, and get notified when your Dot replies.
 
 ![Dot Companion on the Omarchy bar, with an animated pet above a conversation about what's for dinner.](screenshots/readme.png)
 
@@ -57,11 +56,16 @@ it expires, the plugin asks Codex to renew it and never writes the file itself. 
 
 ### Call from anywhere
 
-Click the phone in the upper right to call your Dot. A local tone rings
-until the call connects. Hanging up cuts audio immediately while the
-browser finishes closing in the background. Use the microphone
-button to mute or unmute and the red phone to hang up. Closing the panel
-keeps the call going. The phone on the bar opens the controls again.
+Click the phone in the upper right of the panel to call your Dot. While
+you hear the ringback tone, the phone on the bar pulses amber. It turns
+solid green when your Dot answers.
+
+Use the microphone button to mute or unmute yourself. When you're muted,
+the bar shows a green crossed-out microphone in place of the phone.
+
+Closing the panel keeps the call going. Click the call icon on the bar
+to reopen the controls. Click the red phone to hang up. Audio stops
+immediately while the browser closes in the background.
 
 With `pactl` (from `libpulse`), starting a call halves the volume of
 applications already playing audio. The speaker volume stays the same.
