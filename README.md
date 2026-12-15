@@ -3,6 +3,8 @@
 Call your ChatGPT Dot or send a message from the Omarchy bar. Type in the
 panel, dictate a message from anywhere, and get notified when your Dot replies.
 
+[View Dot Companion on Omarchy Plugins](https://plugins.omarchy.org/plugin.html?id=pomartel.dot-companion)
+
 ![Dot Companion on the Omarchy bar, with an animated pet above a conversation about what's for dinner.](screenshots/readme.png)
 
 - Call your Dot from the panel or with a global shortcut.
