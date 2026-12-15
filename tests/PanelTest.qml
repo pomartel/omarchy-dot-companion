@@ -624,6 +624,9 @@ ShellRoot {
           widget.showReply("answer", true)
           field.cursorVisible = true
           check(widget.quiet && widget.panelOpen && !field.cursorVisible, "Cursor shown in a panel opened by a reply")
+          widget.close()
+          check(!panel.visible || widget.quiet, "Closing a reply revealed the conversation during the fade")
+          widget.showReply("answer", true)
           widget.engage()
           check(field.cursorVisible === field.activeFocus, "Cursor hidden once the panel was clicked")
           // The pet stops following the pointer once a message is sent, or

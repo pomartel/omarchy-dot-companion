@@ -6,6 +6,8 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- Reply notifications stay compact as they fade out.
+
 ## 1.1.0 — 2026-12-14
 
 - The cloud and phone pulse a little faster.

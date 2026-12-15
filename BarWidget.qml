@@ -176,7 +176,7 @@ BarWidget {
     // Text still on its way would be typed into the window underneath.
     if (dictation.stage !== "") { dictation.drop(); return }
     panelOpen = false
-    quiet = false
+    if (!panel.visible) quiet = false
   }
 
   // A click in a panel a reply opened makes it an ordinary one.
@@ -467,6 +467,8 @@ BarWidget {
     bar: root.bar
     owner: root
     open: root.panelOpen
+    // Keep the reply compact until the closing fade has finished.
+    onVisibleChanged: if (!visible && !root.panelOpen) root.quiet = false
     focusTarget: composer.field
     yielding: root.quiet || root.picking
     contentWidth: panel.fittedContentWidth(Style.space(root.panelWidth))
