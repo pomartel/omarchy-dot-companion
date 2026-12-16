@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import "Shortcuts.js" as Shortcuts
 
-// A dictation, from the microphone to the text it typed. Omarchy's dictation
+// Hex returns the transcript directly. Other dictation software
 // types what it heard into whatever has the keyboard: the message box when
 // the panel is open, or, `headless`, a field that is not shown. Once the text
 // has stopped coming, `done` hands it over.
@@ -64,6 +64,22 @@ Scope {
     if (sendNow) sendWhenLanded = true
     stage = "landing"
     if (!headless) wantsPanel()
+    if (service && service.directTranscript) {
+      service.stopDictation(function(error, text) {
+        if (error) root.stopFailed(error)
+        var target = root.landingField
+        if (!root.dropped && text && target) {
+          var pos = target.selectionStart
+          if (target.selectedText) target.remove(pos, target.selectionEnd)
+          target.insert(pos, text)
+        } else {
+          // Silence must never submit a pre-existing draft.
+          root.sendWhenLanded = false
+        }
+        root.end()
+      })
+      return
+    }
     focusWait.tries = 0
     focusWait.restart()
   }
@@ -120,7 +136,7 @@ Scope {
         // Nothing was said if nothing lands now. Some dictation transcribes
         // after its command returns, and gets longer.
         if (root.stage === "landing" && !landed.running) {
-          silence.interval = root.service && root.service.dictationTypesBeforeReturning ? 700 : 10000
+          silence.interval = 10000
           silence.restart()
         }
       })
@@ -134,7 +150,7 @@ Scope {
   // With the panel closed, this takes the keyboard for the moment the words
   // arrive, showing nothing.
   PanelWindow {
-    visible: root.headless && root.stage === "landing"
+    visible: root.headless && root.stage === "landing" && !(root.service && root.service.directTranscript)
     screen: root.screen
     implicitWidth: 1
     implicitHeight: 1

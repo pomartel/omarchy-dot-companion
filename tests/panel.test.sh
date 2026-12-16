@@ -114,6 +114,20 @@ cat >"$work/bin/omarchy-dictation" <<'STUB'
 printf '%s\n' "$1" >>"$XDG_RUNTIME_DIR/dictation"
 if [[ $1 == start && -e $XDG_RUNTIME_DIR/dictation-fails ]]; then echo 'No microphone.' >&2; exit 1; fi
 STUB
+cat >"$work/bin/hex" <<'STUB'
+#!/bin/bash
+[[ $* == "dictation stop --print" ]] || exit 1
+log=$XDG_RUNTIME_DIR/dictation
+echo stop >>"$log"
+[[ -z ${DOT_COMPANION_TEST_SESSION:-} ]] || exit 4
+case $(grep -cx stop "$log") in
+  1) sleep 1; echo dictated ;;
+  2) echo dropped ;;
+  4) echo "hidden and dropped" ;;
+  3) echo unseen ;;
+  *) exit 4 ;;
+esac
+STUB
 # Hold the picker, screenshot and both downloads until the test changes
 # accounts. No file chooser, screen capture or desktop app runs for real.
 cat >"$work/bin/wait-release" <<'STUB'

@@ -60,10 +60,9 @@ Item {
   // up, until its first message is reached.
   property bool reachedStart: false
   readonly property bool loadingOlder: older.running
-  // The dictation Omarchy is set up to use. Hex has typed what it heard by
-  // the time its stop command returns; the others transcribe after theirs.
+  // Hex can return the transcript directly, without a clipboard paste.
   readonly property string dictationBackend: backendFile.text().trim().split("\n")[0]
-  readonly property bool dictationTypesBeforeReturning: dictationBackend === "hex"
+  readonly property bool directTranscript: dictationBackend === "hex"
   // No dictation is chosen in Omarchy: the plugin offers none.
   readonly property bool dictationAvailable: dictationBackend !== ""
   property var widgets: []
@@ -148,6 +147,7 @@ Item {
   function stopDictation(done) {
     if (!dictationOwner || stopRequested) return
     stopRequested = true
+    stopper.direct = directTranscript
     stopper.done = done
     // A quick release or a disappearing bar can beat the start command.
     if (!starter.running) stopper.running = true
@@ -793,13 +793,16 @@ Item {
   Process {
     id: stopper
     property var done: null
-    command: ["omarchy-dictation", "stop"]
-    stdout: StdioCollector {}
+    property bool direct: false
+    command: direct ? ["hex", "dictation", "stop", "--print"] : ["omarchy-dictation", "stop"]
+    stdout: StdioCollector { id: transcript }
     stderr: StdioCollector {}
     onExited: function(code) {
       var complete = done
       done = null
-      if (complete) complete(code === 0 ? "" : "dictationStopError")
+      // Hex exits with 4 when it heard no speech.
+      var ok = code === 0 || (direct && code === 4)
+      if (complete) complete(ok ? "" : "dictationStopError", direct ? (code === 0 ? transcript.text.trim() : "") : null)
     }
   }
 

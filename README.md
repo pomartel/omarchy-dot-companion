@@ -29,7 +29,8 @@ https://github.com/user-attachments/assets/65e1c183-fe5a-43c9-8a71-4d94aceae039
   with `codex login`. An API key alone won't work.
 - For calls, install Node.js 22 or newer and Chromium or Brave.
 - For dictation, set up dictation in Omarchy under
-  **Setup → Defaults → Dictation**.
+  **Setup → Defaults → Dictation**. With Hex, the plugin uses
+  `hex dictation stop --print` to receive the text without using the clipboard.
 
 OpenAI does not make or endorse this plugin. It uses the same private
 interface as the ChatGPT web app, which can change without notice.

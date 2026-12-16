@@ -6,6 +6,7 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- Hex dictation sends the transcript directly without waiting for a clipboard paste.
 - The dictation shortcut now sends the message automatically even when the panel is open.
 - Bold text that contains italics is drawn in bold, without stray asterisks.
 
