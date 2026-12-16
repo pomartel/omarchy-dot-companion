@@ -10,8 +10,7 @@ import "Shortcuts.js" as Shortcuts
 // goes out until the send button or Enter says so. A reply opens the same
 // panel, without taking the keyboard.
 //
-// `omarchy-shell pomartel.dot-companion dictate`, bound to a key, dictates with the panel
-// closed: once to start, once more to send what was said. `dictateStart` and
+// The dictation shortcut starts and sends with the panel open or closed. `dictateStart` and
 // `dictateStop` do one each, for a key held down; `dictateCancel` drops it.
 //
 // Its settings, in the widget's shell.json entry, are listed in the README.
@@ -280,9 +279,7 @@ BarWidget {
     panelOpen = true
   }
 
-  // The `dictate` command: starts a dictation, or ends the one going on. With
-  // the panel open, what was said lands in the message box, to send from
-  // there; closed, it goes out unseen.
+  // A second press ends the dictation and sends the message.
   function dictate() {
     if (phase === "recording") finishDictation()
     else startDictation(!panelOpen)
@@ -294,7 +291,7 @@ BarWidget {
     problem = ""
     dictation.start(root, hidden)
   }
-  function finishDictation() { dictation.finish(false) }
+  function finishDictation() { dictation.finish(true) }
   // Dictated text typed into the message box.
   function heard(text) { dictation.heard(text) }
 
@@ -319,7 +316,7 @@ BarWidget {
   // Enter and the send button. During a dictation they end it and send what
   // was said along with what was written.
   function submit() {
-    if (phase === "recording") dictation.finish(true)
+    if (phase === "recording") finishDictation()
     else send()
   }
 
@@ -363,8 +360,7 @@ BarWidget {
     }
     onStopFailed: function(error) { root.problem = root.errorText(error) }
     onWantsPanel: if (!root.panelOpen) root.openPanel()
-    // What was said: out of sight, it goes out at once; in the box, it stays
-    // there, or goes out when the send button ended the dictation.
+    // Send through the composer when the panel is open.
     onDone: function(text, hidden, dropped, sendNow) {
       if (hidden) {
         if (!dropped && /\S/.test(text)) root.sendUnseen(text)

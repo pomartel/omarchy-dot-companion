@@ -87,9 +87,9 @@ want to use. If you don't see **Dictation**, set it up in Omarchy first.
 - **Toggle** (default) — Press the shortcut to start, then press it again to stop.
 - **Hold** — Hold the shortcut while you speak and release it to stop.
 
-**With the panel open**, you can review and edit the text before sending it.
-**With the panel closed**, the plugin sends your message as soon as you
-finish dictating.
+Both modes send automatically when you finish dictating. If the panel is
+open, the message includes any text already in the box. Press Escape during
+a recording to cancel.
 
 ## Settings
 

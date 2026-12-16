@@ -24,7 +24,7 @@ Scope {
   property bool headless: false
   // Escape during a dictation: what was said is dropped when it lands.
   property bool dropped: false
-  // Ended with the send button: what was said goes out.
+  // Ended with the shortcut, Enter or the send button: what was said goes out.
   property bool sendWhenLanded: false
   readonly property bool available: service !== null && service.dictationAvailable
   readonly property var landingField: headless ? catcher : field

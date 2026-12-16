@@ -679,8 +679,8 @@ ShellRoot {
           field.text = "Hello"
           widget.dictate()
           check(widget.phase === "recording" && !widget.headless, "Dictation did not start in the panel")
-          widget.submit()
-          check(widget.phase === "landing", "Enter did not end the dictation")
+          widget.dictate()
+          check(widget.phase === "landing", "The shortcut did not end the dictation")
           break
         case 10:
           if (said(dictation, "stop") < 1) return
