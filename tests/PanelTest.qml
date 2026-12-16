@@ -675,7 +675,7 @@ ShellRoot {
           check(notifications.text().includes("The reaction was not saved."), "A reaction not saved said nothing")
           // The mouse shortcut uses separate start and stop calls to send what was
           // written with what was said.
-          check(service.dictationAvailable && service.directTranscript, "Hex dictation not found")
+          check(service.dictationAvailable, "Omarchy dictation not found")
           widget.openPanel()
           field.text = "Hello "
           field.cursorPosition = field.length
@@ -683,11 +683,16 @@ ShellRoot {
           test.dictationIpc.dictateStart()
           check(widget.phase === "recording" && !widget.headless, "Dictation did not start in the panel")
           test.dictationIpc.dictateStop()
+          test.closedAt = Date.now()
           check(widget.phase === "landing", "The shortcut did not end the dictation")
           break
         case 10:
           if (said(dictation, "stop") < 1) return
           check(said(dictation, "start") === 1, "Dictation not started once")
+          // The configured tool can type after the stop command exits.
+          if (Date.now() - test.closedAt < 1500) return
+          check(widget.phase === "landing", "Stopped waiting for delayed text")
+          field.insert(field.length, "dictated")
           break
         case 11:
           if (widget.phase !== "" || said(sent, "Hello dictated") < 1) return
@@ -701,6 +706,7 @@ ShellRoot {
           break
         case 12:
           if (said(dictation, "stop") < 2) return
+          field.text = "dropped"
           break
         case 13:
           if (widget.phase !== "") return
@@ -715,6 +721,7 @@ ShellRoot {
           break
         case 14:
           if (said(dictation, "stop") < 3) return
+          widget.landingField.text = "unseen"
           break
         case 15:
           if (widget.phase !== "" || widget.sendingUnseen || said(sent, "unseen") < 1) return
@@ -725,6 +732,7 @@ ShellRoot {
           break
         case 16:
           if (said(dictation, "stop") < 4) return
+          widget.landingField.text = "hidden and dropped"
           break
         case 17:
           if (widget.phase !== "") return

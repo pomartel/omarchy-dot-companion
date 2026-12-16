@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import "Shortcuts.js" as Shortcuts
 
-// Hex returns the transcript directly. Other dictation software
+// A dictation, from the microphone to the text it typed. Omarchy's dictation
 // types what it heard into whatever has the keyboard: the message box when
 // the panel is open, or, `headless`, a field that is not shown. Once the text
 // has stopped coming, `done` hands it over.
@@ -64,22 +64,6 @@ Scope {
     if (sendNow) sendWhenLanded = true
     stage = "landing"
     if (!headless) wantsPanel()
-    if (service && service.directTranscript) {
-      service.stopDictation(function(error, text) {
-        if (error) root.stopFailed(error)
-        var target = root.landingField
-        if (!root.dropped && text && target) {
-          var pos = target.selectionStart
-          if (target.selectedText) target.remove(pos, target.selectionEnd)
-          target.insert(pos, text)
-        } else {
-          // Silence must never submit a pre-existing draft.
-          root.sendWhenLanded = false
-        }
-        root.end()
-      })
-      return
-    }
     focusWait.tries = 0
     focusWait.restart()
   }
@@ -104,13 +88,18 @@ Scope {
   }
 
   // Text typed into the field that takes it.
-  function heard(text) { if (stage === "landing" && text !== "") landed.restart() }
+  function heard(text) {
+    if (stage === "landing" && text !== "") {
+      silence.stop()
+      landed.restart()
+    }
+  }
 
-  function end() {
+  function end(received) {
     landed.stop()
     silence.stop()
     var text = landingField ? landingField.text : ""
-    var hidden = headless, drop = dropped, go = sendWhenLanded
+    var hidden = headless, drop = dropped, go = received && sendWhenLanded
     stage = ""
     dropped = false
     sendWhenLanded = false
@@ -143,14 +132,14 @@ Scope {
     }
   }
   // What was said has landed once the field has been still for a moment.
-  Timer { id: landed; interval: 600; onTriggered: root.end() }
-  // Nothing was heard.
-  Timer { id: silence; interval: 30000; onTriggered: root.end() }
+  Timer { id: landed; interval: 600; onTriggered: root.end(true) }
+  // Silence must not submit an existing draft.
+  Timer { id: silence; interval: 30000; onTriggered: root.end(false) }
 
   // With the panel closed, this takes the keyboard for the moment the words
   // arrive, showing nothing.
   PanelWindow {
-    visible: root.headless && root.stage === "landing" && !(root.service && root.service.directTranscript)
+    visible: root.headless && root.stage === "landing"
     screen: root.screen
     implicitWidth: 1
     implicitHeight: 1

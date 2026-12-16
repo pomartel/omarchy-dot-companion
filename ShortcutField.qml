@@ -2,7 +2,7 @@ import QtQuick
 import qs.Ui as UI
 import "ShortcutModel.js" as Model
 
-// The dictation shortcut, recorded as in Hex: click the field, then press the
+// Record the dictation shortcut: click the field, then press the
 // keys. Escape leaves it as it was, Backspace or Delete turns it off.
 UI.TextField {
   id: root

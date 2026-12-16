@@ -107,26 +107,12 @@ printf '\n200'
 STUB
 # What the plugin would show on the desktop.
 printf '#!/bin/bash\nprintf "%%s\\n" "$*" >>"$XDG_RUNTIME_DIR/notifications"\n' >"$work/bin/notify-send"
-# Omarchy's dictation, set to Hex: it notes each call, and fails to start
+# Omarchy's dictation: it notes each call, and fails to start
 # once the test asks it to.
 cat >"$work/bin/omarchy-dictation" <<'STUB'
 #!/bin/bash
 printf '%s\n' "$1" >>"$XDG_RUNTIME_DIR/dictation"
 if [[ $1 == start && -e $XDG_RUNTIME_DIR/dictation-fails ]]; then echo 'No microphone.' >&2; exit 1; fi
-STUB
-cat >"$work/bin/hex" <<'STUB'
-#!/bin/bash
-[[ $* == "dictation stop --print" ]] || exit 1
-log=$XDG_RUNTIME_DIR/dictation
-echo stop >>"$log"
-[[ -z ${DOT_COMPANION_TEST_SESSION:-} ]] || exit 4
-case $(grep -cx stop "$log") in
-  1) sleep 1; echo dictated ;;
-  2) echo dropped ;;
-  4) echo "hidden and dropped" ;;
-  3) echo unseen ;;
-  *) exit 4 ;;
-esac
 STUB
 # Hold the picker, screenshot and both downloads until the test changes
 # accounts. No file chooser, screen capture or desktop app runs for real.
@@ -178,7 +164,7 @@ SH
 touch "$work/bin/chromium"
 chmod +x "$work/bin/"*
 mkdir -p "$XDG_CONFIG_HOME/omarchy/defaults"
-echo hex >"$XDG_CONFIG_HOME/omarchy/defaults/dictation"
+echo test-backend >"$XDG_CONFIG_HOME/omarchy/defaults/dictation"
 export PATH="$work/bin:$PATH" TEST_PICTURE="$repo/reactions/check.png"
 printf '%s\n' 'output * mode 1200x800' >"$work/sway.conf"
 WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 sway -c "$work/sway.conf" >"$work/sway.log" 2>&1 &
@@ -191,7 +177,7 @@ for _ in {1..100}; do
 done
 [[ -n ${WAYLAND_DISPLAY:-} ]] || { cat "$work/sway.log"; exit 1; }
 export QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME='' QT_STYLE_OVERRIDE=''
-if ! timeout 45s qs -p "$work/config" --no-color >"$work/qs.log" 2>&1 || ! grep -q 'PANEL TEST PASSED' "$work/qs.log"; then
+if ! timeout 60s qs -p "$work/config" --no-color >"$work/qs.log" 2>&1 || ! grep -q 'PANEL TEST PASSED' "$work/qs.log"; then
   cat "$work/qs.log"; exit 1
 fi
 cp "$XDG_RUNTIME_DIR/sent" "$work/sent-before-restart"
@@ -205,7 +191,7 @@ printf '%s\n' '{"tokens":{"account_id":"A","access_token":"fixture"}}' >"$CODEX_
 rm -f "$XDG_RUNTIME_DIR/dictation-fails"
 : >"$XDG_RUNTIME_DIR/requests"
 : >"$XDG_RUNTIME_DIR/dictation"
-if ! DOT_COMPANION_TEST_SESSION=1 timeout 30s qs -p "$work/config" --no-color >"$work/qs.log" 2>&1 \
+if ! DOT_COMPANION_TEST_SESSION=1 timeout 65s qs -p "$work/config" --no-color >"$work/qs.log" 2>&1 \
     || ! grep -q 'SESSION TEST PASSED' "$work/qs.log"; then
   cat "$work/qs.log"; exit 1
 fi

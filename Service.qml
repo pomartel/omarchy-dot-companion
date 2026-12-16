@@ -60,11 +60,8 @@ Item {
   // up, until its first message is reached.
   property bool reachedStart: false
   readonly property bool loadingOlder: older.running
-  // Hex can return the transcript directly, without a clipboard paste.
-  readonly property string dictationBackend: backendFile.text().trim().split("\n")[0]
-  readonly property bool directTranscript: dictationBackend === "hex"
   // No dictation is chosen in Omarchy: the plugin offers none.
-  readonly property bool dictationAvailable: dictationBackend !== ""
+  readonly property bool dictationAvailable: backendFile.text().trim() !== ""
   property var widgets: []
   readonly property string script: decodeURIComponent(Qt.resolvedUrl("dot.sh").toString().replace(/^file:\/\//, ""))
   readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/pomartel.dot-companion"
@@ -147,7 +144,6 @@ Item {
   function stopDictation(done) {
     if (!dictationOwner || stopRequested) return
     stopRequested = true
-    stopper.direct = directTranscript
     stopper.done = done
     // A quick release or a disappearing bar can beat the start command.
     if (!starter.running) stopper.running = true
@@ -793,16 +789,13 @@ Item {
   Process {
     id: stopper
     property var done: null
-    property bool direct: false
-    command: direct ? ["hex", "dictation", "stop", "--print"] : ["omarchy-dictation", "stop"]
-    stdout: StdioCollector { id: transcript }
+    command: ["omarchy-dictation", "stop"]
+    stdout: StdioCollector {}
     stderr: StdioCollector {}
     onExited: function(code) {
       var complete = done
       done = null
-      // Hex exits with 4 when it heard no speech.
-      var ok = code === 0 || (direct && code === 4)
-      if (complete) complete(ok ? "" : "dictationStopError", direct ? (code === 0 ? transcript.text.trim() : "") : null)
+      if (complete) complete(code === 0 ? "" : "dictationStopError")
     }
   }
 
