@@ -148,9 +148,10 @@ Scope {
       if (root.service) root.service.stopDictation(function(error) {
         if (error) root.stopFailed(error)
         // Nothing was said if nothing lands now. Some dictation transcribes
-        // after its command returns, and gets longer.
+        // after its command returns, and gets longer; a cancelled one gets a
+        // moment only, the keyboard held for words that are thrown away.
         if (root.stage === "landing" && !landed.running) {
-          silence.interval = 10000
+          silence.interval = root.dropped ? 1500 : 10000
           silence.restart()
         }
       })

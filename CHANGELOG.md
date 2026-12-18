@@ -6,6 +6,8 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- After Escape cancels a dictation, the keyboard is back within moments, even when nothing was heard.
+
 ## 1.2.0 — 2026-12-18
 
 - Escape cancels a dictation started from the shortcut, even with the panel closed.
