@@ -148,6 +148,23 @@ function releaseCode(shortcut, owner, calling) {
     + "); _G." + ownerName(calling) + " = nil end"
 }
 
+// While a dictation records, Escape cancels it from any window: bound only
+// for that time, as a binding of its own next to any other on Escape, and
+// removed by its handle so those stay.
+var CANCEL_DESCRIPTION = "Cancel the dictation to the Dot"
+var CANCEL = "omarchy-shell pomartel.dot-companion dictateCancel"
+var CANCEL_HANDLE = "__dot_companion_cancel"
+function cancelBindCode(owner) {
+  return releaseCancelCode() + "; _G." + CANCEL_HANDLE + " = hl.bind(\"Escape\", hl.dsp.exec_cmd(" + JSON.stringify(CANCEL)
+    + "), {description=" + JSON.stringify(CANCEL_DESCRIPTION) + "}); _G." + CANCEL_HANDLE + "_owner = " + JSON.stringify(owner)
+}
+// Without `owner`, whatever is bound; with it, only what this shell bound.
+function releaseCancelCode(owner) {
+  var test = "_G." + CANCEL_HANDLE + (owner ? " and _G." + CANCEL_HANDLE + "_owner == " + JSON.stringify(owner) : "")
+  return "if " + test + " then _G." + CANCEL_HANDLE + ":remove(); _G." + CANCEL_HANDLE + " = nil; _G."
+    + CANCEL_HANDLE + "_owner = nil end"
+}
+
 function uuid() {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c) {
     var r = Math.random() * 16 | 0

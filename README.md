@@ -89,7 +89,9 @@ want to use. If you don't see **Dictation**, set it up in Omarchy first.
 
 Both modes send automatically when you finish dictating. If the panel is
 open, the message includes any text already in the box. Press Escape during
-a recording to cancel.
+a recording to cancel, whichever window has the keyboard: the plugin binds
+Escape in Hyprland only while it records, next to any binding you already
+have on it.
 
 ## Settings
 
