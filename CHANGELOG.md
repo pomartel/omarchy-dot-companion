@@ -6,6 +6,8 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+## 1.2.0 — 2026-12-18
+
 - Escape cancels a dictation started from the shortcut, even with the panel closed.
 - Dictation waits for delayed text from Omarchy and leaves drafts unsent when nothing was heard.
 - The dictation shortcut now sends the message automatically even when the panel is open.
