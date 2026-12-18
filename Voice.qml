@@ -35,6 +35,9 @@ Item {
   }
   function mute() { if (connected) worker.write("mute\n") }
 
+  // Escape cancels a call the Dot has not answered yet, from any window.
+  EscapeBinding { name: "call"; active: root.phase === "connecting" }
+
   Timer {
     running: root.connected
     interval: 1000

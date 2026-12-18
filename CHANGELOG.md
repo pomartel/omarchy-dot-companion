@@ -6,6 +6,7 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- Escape cancels a call the Dot has not answered yet, from any window.
 - After Escape cancels a dictation, the keyboard is back within moments, even when nothing was heard.
 
 ## 1.2.0 — 2026-12-18

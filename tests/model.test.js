@@ -187,10 +187,11 @@ assert.ok(!Shortcut.registerCode(calls, "", "F9", "d").includes("unbind"))
 assert.ok(Shortcut.registerCode(binds, "", "F8", "c", false, true).startsWith(
   'hl.bind("F8", hl.dsp.exec_cmd("omarchy-shell pomartel.dot-companion call")'))
 assert.ok(Shortcut.releaseCode("F8", "c", true).includes("__dot_companion_shortcut_owner_call"))
-// Escape, bound while a dictation records, removed by its handle alone.
-assert.ok(Shortcut.cancelBindCode("o").includes('hl.bind("Escape", hl.dsp.exec_cmd("omarchy-shell pomartel.dot-companion dictateCancel")'))
-assert.ok(!Shortcut.cancelBindCode("o").includes("unbind"))
-assert.ok(Shortcut.releaseCancelCode("o").startsWith('if _G.__dot_companion_cancel and _G.__dot_companion_cancel_owner == "o" then _G.__dot_companion_cancel:remove()'))
+// Escape, bound while a dictation records or a call rings, removed by its handle alone.
+assert.ok(Shortcut.escapeBindCode("dictation", "o").includes('hl.bind("Escape", hl.dsp.exec_cmd("omarchy-shell pomartel.dot-companion dictateCancel")'))
+assert.ok(Shortcut.escapeBindCode("call", "o").includes('_G.__dot_companion_escape_call = hl.bind("Escape", hl.dsp.exec_cmd("omarchy-shell pomartel.dot-companion hangup")'))
+assert.ok(!Shortcut.escapeBindCode("call", "o").includes("unbind"))
+assert.ok(Shortcut.releaseEscapeCode("dictation", "o").startsWith('if _G.__dot_companion_escape_dictation and _G.__dot_companion_escape_dictation_owner == "o" then _G.__dot_companion_escape_dictation:remove()'))
 const held = Shortcut.bindings("bind\n\tmodmask: 64\n\tsubmap: \n\tkey: D\n\tdescription: Send the dictation to the Dot\n")
 assert.strictEqual(Shortcut.conflict(held, Shortcut.parse("SUPER + D")), null)
 assert.ok(Shortcut.registerCode(held, "SUPER + D", "SUPER + D", "o", false).startsWith('hl.unbind("SUPER + D"); hl.bind("SUPER + D"'))

@@ -148,21 +148,24 @@ function releaseCode(shortcut, owner, calling) {
     + "); _G." + ownerName(calling) + " = nil end"
 }
 
-// While a dictation records, Escape cancels it from any window: bound only
-// for that time, as a binding of its own next to any other on Escape, and
-// removed by its handle so those stay.
-var CANCEL_DESCRIPTION = "Cancel the dictation to the Dot"
-var CANCEL = "omarchy-shell pomartel.dot-companion dictateCancel"
-var CANCEL_HANDLE = "__dot_companion_cancel"
-function cancelBindCode(owner) {
-  return releaseCancelCode() + "; _G." + CANCEL_HANDLE + " = hl.bind(\"Escape\", hl.dsp.exec_cmd(" + JSON.stringify(CANCEL)
-    + "), {description=" + JSON.stringify(CANCEL_DESCRIPTION) + "}); _G." + CANCEL_HANDLE + "_owner = " + JSON.stringify(owner)
+// Escape, while a dictation records or a call rings, cancels it from any
+// window: bound only for that time, as a binding of its own next to any other
+// on Escape, and removed by its handle so those stay. `handle` names it.
+var ESCAPES = {
+  dictation: { command: "omarchy-shell pomartel.dot-companion dictateCancel", description: "Cancel the dictation to the Dot" },
+  call: { command: "omarchy-shell pomartel.dot-companion hangup", description: "Cancel the call to the Dot" }
+}
+function escapeHandle(name) { return "_G.__dot_companion_escape_" + name }
+function escapeBindCode(name, owner) {
+  var handle = escapeHandle(name), escape = ESCAPES[name]
+  return releaseEscapeCode(name) + "; " + handle + " = hl.bind(\"Escape\", hl.dsp.exec_cmd(" + JSON.stringify(escape.command)
+    + "), {description=" + JSON.stringify(escape.description) + "}); " + handle + "_owner = " + JSON.stringify(owner)
 }
 // Without `owner`, whatever is bound; with it, only what this shell bound.
-function releaseCancelCode(owner) {
-  var test = "_G." + CANCEL_HANDLE + (owner ? " and _G." + CANCEL_HANDLE + "_owner == " + JSON.stringify(owner) : "")
-  return "if " + test + " then _G." + CANCEL_HANDLE + ":remove(); _G." + CANCEL_HANDLE + " = nil; _G."
-    + CANCEL_HANDLE + "_owner = nil end"
+function releaseEscapeCode(name, owner) {
+  var handle = escapeHandle(name)
+  return "if " + handle + (owner ? " and " + handle + "_owner == " + JSON.stringify(owner) : "") + " then "
+    + handle + ":remove(); " + handle + " = nil; " + handle + "_owner = nil end"
 }
 
 function uuid() {

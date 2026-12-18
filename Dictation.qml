@@ -1,10 +1,8 @@
 import QtQuick
 import QtQuick.Controls
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import "Shortcuts.js" as Shortcuts
-import "ShortcutModel.js" as ShortcutModel
 
 // A dictation, from the microphone to the text it typed. Omarchy's dictation
 // types what it heard into whatever has the keyboard: the message box when
@@ -112,26 +110,7 @@ Scope {
 
   // Escape cancels a recording from any window, the panel open or not: the
   // keyboard is elsewhere while the microphone listens.
-  readonly property string cancelOwner: ShortcutModel.uuid()
-  property bool cancelBound: false
-  function bindCancel(on) {
-    if (on === cancelBound) return
-    cancelBound = on
-    Quickshell.execDetached(["hyprctl", "eval", on ? ShortcutModel.cancelBindCode(cancelOwner)
-      : ShortcutModel.releaseCancelCode(cancelOwner)])
-  }
-  onStageChanged: bindCancel(stage === "recording")
-  Component.onDestruction: if (cancelBound) bindCancel(false)
-  // A reload of Hyprland's config forgets the binding.
-  Connections {
-    target: Hyprland
-    function onRawEvent(event) {
-      if (event.name === "configreloaded" && root.cancelBound) {
-        root.cancelBound = false
-        root.bindCancel(true)
-      }
-    }
-  }
+  EscapeBinding { name: "dictation"; active: root.stage === "recording" }
 
   Timer {
     id: focusWait

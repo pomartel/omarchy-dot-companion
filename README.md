@@ -79,6 +79,9 @@ or Delete clears it. The plugin binds it in Hyprland at runtime and leaves
 your configuration files alone. Calls and dictation use separate shortcuts
 and cannot use the microphone at the same time.
 
+Press Escape to cancel a call your Dot has not answered yet, whichever
+window has the keyboard.
+
 ### Dictate from anywhere
 
 In **Settings → Dictation**, click the **Shortcut** field and press the keys you
@@ -89,9 +92,11 @@ want to use. If you don't see **Dictation**, set it up in Omarchy first.
 
 Both modes send automatically when you finish dictating. If the panel is
 open, the message includes any text already in the box. Press Escape during
-a recording to cancel, whichever window has the keyboard: the plugin binds
-Escape in Hyprland only while it records, next to any binding you already
-have on it.
+a recording to cancel, whichever window has the keyboard.
+
+Escape works the same way for calls and dictation: the plugin binds it in
+Hyprland only while a call rings or a dictation records, next to any binding
+you already have on it.
 
 ## Settings
 
