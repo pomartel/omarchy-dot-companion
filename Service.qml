@@ -47,6 +47,58 @@ Item {
   property double profileAt: 0
   // A message went out from here and the Dot has not replied yet.
   property bool awaitingReply: false
+  // Live progress expires independently of the first-reply timeout. A
+  // follow-up belongs after one specific reply, even if the poll lags.
+  property var progress: null
+  property double revision: -1
+  readonly property string activityTarget: awaitingReply && sentIds.length ? sentIds[sentIds.length - 1] : lastId
+  readonly property bool working: !!progress && progress.active
+    && (progress.after || progress.request) === activityTarget
+  readonly property string workingEmoji: working && progress.emoji ? progress.emoji : "💭"
+  readonly property bool listen: panelOpen && !!account && !!room && !!member && !signedOut && !paused
+
+  function receiveProgress(update) {
+    if (update.revision <= revision) return
+    revision = update.revision
+    progress = update
+    expireProgress.restart()
+  }
+
+  onListenChanged: {
+    retryActivity.stop()
+    if (listen) startActivity()
+    else {
+      activity.running = false
+      progress = null
+      revision = -1
+    }
+  }
+
+  function startActivity() {
+    if (!listen || activity.running) return
+    activity.generation = generation
+    activity.command = [script, "activity", room, member]
+    activity.running = true
+  }
+
+  Timer { id: expireProgress; interval: 6000; onTriggered: root.progress = null }
+  Timer { id: retryActivity; interval: 15000; onTriggered: root.startActivity() }
+  Process {
+    id: activity
+    property int generation: 0
+    environment: ({DOT_COMPANION_ACCOUNT: root.account})
+    stdout: SplitParser {
+      onRead: function(line) {
+        if (!root.listen || activity.generation !== root.generation || line === "ready") return
+        try { root.receiveProgress(JSON.parse(line)) } catch (_) {}
+      }
+    }
+    stderr: StdioCollector {}
+    onExited: function(code) {
+      if (root.listen && code !== 6) retryActivity.restart()
+    }
+  }
+
   // The Dot answered a message sent from here.
   signal replied()
   readonly property bool panelOpen: widgets.some(function(w) { return w.panelOpen })
@@ -1002,7 +1054,7 @@ Item {
 
   // The conversation is shared across bars, so only one timer drives reads.
   Timer {
-    interval: root.watching && root.awaitingReply ? 2000 : (root.watching || root.panelOpen ? 5000 : 60000)
+    interval: root.working || (root.watching && root.awaitingReply) ? 2000 : (root.watching || root.panelOpen ? 5000 : 60000)
     repeat: true
     running: !root.sessionPending && (root.watching || root.panelOpen
       || (root.alwaysWatching && root.account !== "" && !root.signedOut))

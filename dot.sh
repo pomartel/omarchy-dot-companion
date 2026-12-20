@@ -26,6 +26,7 @@
 #                                   where Codex keeps its session, as JSON,
 #                                   without a request. An empty account means
 #                                   signed out, null means an unreadable session.
+#   dot.sh activity ROOM MEMBER    stream temporary progress for the open panel
 #   dot.sh page [ROOM MEMBER [BEFORE]]
 #                                   like messages, but the first line is
 #                                   ready without downloading media. The
@@ -499,6 +500,12 @@ case ${1:-} in
   gaze)
     [[ ${2:-} =~ ^[a-z0-9][a-z0-9-]{0,40}$ ]] || exit 1
     find_gaze "$2" || { touch -d '6 days ago' -- "$cache/pet-$2.gaze.checked" 2>/dev/null; exit 1; }
+    ;;
+  activity)
+    [[ ${2:-} =~ $id_pattern && ${3:-} =~ $id_pattern ]] || exit 1
+    node=$(command -v node) || exit 6
+    request "$api/celsius/ws/user" || exit 1
+    exec "$node" "$(dirname -- "$0")/activity.mjs" "$2" "$3" <<<"$response"
     ;;
   voice)
     need_session

@@ -876,6 +876,14 @@ ShellRoot {
           if (!notifications.text().includes("Rephrased question.")) return
           check(service.lastId === "rephrase" && !service.awaitingReply && service.watching && !widget.panelOpen,
             "The reformulation did not leave the conversation watched for a follow-up")
+          // A delayed heartbeat before the first reply cannot bring the dots back.
+          var target = service.lastId
+          service.receiveProgress({request:"ask", after:target, active:true, emoji:"🔎", revision:10})
+          check(service.working && service.workingEmoji === "🔎", "Missing follow-up progress")
+          service.receiveProgress({request:"ask", after:"", active:true, emoji:"💭", revision:9})
+          check(service.workingEmoji === "🔎", "Stale revision replaced progress")
+          service.receiveProgress({request:"ask", after:"older", active:true, emoji:"📚", revision:11})
+          check(!service.working && service.workingEmoji === "💭", "Stale reply restored progress")
           test.closedAt = Date.now()
           replyStage.setText("2")
           break

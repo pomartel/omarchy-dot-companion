@@ -41,7 +41,7 @@ ListView {
   property real bottomInset: 0
   // The Dot is preparing an answer to a message sent from here: three dots
   // say so under the last message until it replies.
-  readonly property bool thinking: service !== null && service.awaitingReply && !service.paused
+  readonly property bool thinking: service !== null && (service.awaitingReply || service.working) && !service.paused
     && messages.length > 0 && !messages[messages.length - 1].dot
   // Follows the newest message until the list is scrolled away from it.
   property bool atEnd: true
@@ -248,10 +248,18 @@ ListView {
         id: dots
         anchors.centerIn: parent
         spacing: Style.space(5)
+        Text {
+          anchors.verticalCenter: parent.verticalCenter
+          text: root.thinking ? root.service.workingEmoji : ""
+          textFormat: Text.PlainText
+          font.pixelSize: Style.space(18)
+          color: Commons.Color.popups.text
+        }
         Repeater {
           model: 3
           Rectangle {
             id: dot
+            anchors.verticalCenter: parent.verticalCenter
             required property int index
             width: Style.space(7)
             height: width

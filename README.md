@@ -27,6 +27,7 @@ https://github.com/user-attachments/assets/65e1c183-fe5a-43c9-8a71-4d94aceae039
 - A ChatGPT account with a Dot.
 - [Codex](https://developers.openai.com/codex/cli) signed in to that account
   with `codex login`. An API key alone won't work.
+- For live activity emoji, install Node.js 22 or newer and an emoji font.
 - For calls, install Node.js 22 or newer and Chromium or Brave.
 - For dictation, set up dictation in Omarchy under
   **Setup → Defaults → Dictation**.
@@ -147,6 +148,12 @@ next call removes one left by a crash.
 The plugin does not save audio. ChatGPT may show a call and its summary
 in your conversation, which the plugin caches like other messages.
 
+While the panel is open, Node.js subscribes to ChatGPT messaging updates
+over `wss://ws.chatgpt.com`. The feed covers the account. Only the current
+Dot's progress identifiers, state and emoji reach the panel. Progress is
+never saved. The dots can return after a reply when the Dot keeps working.
+Without live updates the panel shows 💭 until the first reply or timeout.
+
 Messages and files go through `chatgpt.com`. Adding files queues them for
 upload, up to three at a time, even if you never send the message. Removing
 a waiting file takes it out of the queue. You can attach up to 10 files of
@@ -191,6 +198,7 @@ conversation are not touched.
 ## Development
 
 ```sh
+node tests/activity.test.mjs # live progress events
 node tests/model.test.js     # message model and Markdown
 node tests/voice.test.mjs    # local WebRTC with simulated audio (append chromium to use it)
 bash tests/dot.test.sh       # dot.sh against a fake ChatGPT
