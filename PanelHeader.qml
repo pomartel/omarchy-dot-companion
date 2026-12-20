@@ -239,9 +239,12 @@ Item {
 
   CallButton {
     id: phone
+    // Close to the card's corner: the header starts at the top border but
+    // is inset on the right.
+    readonly property real inset: Style.space(8)
     anchors.right: parent.right
-    // The header starts at the top border but is inset on the right.
-    y: Style.spacing.popupPadding
+    anchors.rightMargin: inset - Style.spacing.popupPadding
+    y: inset
     visible: !!root.widget.voice && (root.widget.calling || (!root.widget.settingsOpen && !root.widget.signedOut))
     red: root.widget.calling
     ghost: !red

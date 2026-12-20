@@ -7,6 +7,7 @@ Notable changes to Dot Companion. The version follows
 ## Unreleased
 
 - On a light theme, messages fade gently as they scroll behind the Dot, rather than to black.
+- The call button sits closer to the panel’s corner.
 
 ## 1.3.0 — 2026-12-20
 
