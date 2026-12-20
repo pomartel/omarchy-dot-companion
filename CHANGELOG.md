@@ -6,6 +6,8 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+- On a light theme, messages fade gently as they scroll behind the Dot, rather than to black.
+
 ## 1.3.0 — 2026-12-20
 
 - The bar icon and pet animate while the Dot works on a follow-up, even with the panel closed.

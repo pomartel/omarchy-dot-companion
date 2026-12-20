@@ -647,7 +647,8 @@ BarWidget {
           topLeftRadius: Style.cornerRadius
           topRightRadius: Style.cornerRadius
           gradient: Gradient {
-            GradientStop { position: 0; color: "black" }
+            // On a light theme, full black would weigh on the pale card.
+            GradientStop { position: 0; color: Qt.rgba(0, 0, 0, conversation.lightTheme ? 0.3 : 1) }
             GradientStop { position: 1; color: "transparent" }
           }
         }
