@@ -6,6 +6,8 @@ Notable changes to Dot Companion. The version follows
 
 ## Unreleased
 
+## 1.3.0 — 2026-12-20
+
 - The bar icon and pet animate while the Dot works on a follow-up, even with the panel closed.
 - The dots show the Dot’s current emoji and return when it keeps working after a reply.
 - Escape cancels a call the Dot has not answered yet, from any window.
