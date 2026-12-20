@@ -643,7 +643,7 @@ BarWidget {
           visible: conversation.visible
           x: -panel.padding
           width: parent.width + panel.padding * 2
-          height: Math.min(parent.height, Style.space(144))
+          height: Math.min(parent.height, Style.space(conversation.lightTheme ? 96 : 144))
           topLeftRadius: Style.cornerRadius
           topRightRadius: Style.cornerRadius
           gradient: Gradient {
