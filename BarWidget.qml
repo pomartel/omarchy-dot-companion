@@ -101,7 +101,7 @@ BarWidget {
   // Codex pet; the cloud otherwise.
   readonly property bool petOnBar: String(setting("barIcon", "") || "") === "pet"
   readonly property string mood: phase === "recording" || phase === "landing" ? "listening"
-    : phase === "sending" || delivering || (service && service.awaitingReply) ? "working" : "idle"
+    : phase === "sending" || delivering || (service && service.thinking) ? "working" : "idle"
   // What the header says under the Dot's name: that it is paused.
   readonly property string presence: service && service.offline ? strings.t("offline")
     : service && service.paused ? strings.t("paused") : ""
@@ -438,13 +438,13 @@ BarWidget {
       scale: button.pressScale
       color: root.listening || root.delivering ? Commons.Color.accent : button.foreground
       // Its eyes stay open through a dictation and while it waits for a reply
-      // to a message sent from here.
+      // to a message sent from here, including follow-ups.
       awake: button.tooltipHovered || root.listening || root.delivering || root.panelOpen || sentWink.running
-        || (root.service !== null && root.service.awaitingReply)
+        || (root.service !== null && root.service.thinking)
       // It breathes while a dictation goes out, lit, and while a reply is
       // awaited, in its usual color; still with animations off.
       Pulse on opacity {
-        active: root.delivering || (root.service !== null && root.service.awaitingReply)
+        active: root.delivering || (root.service !== null && root.service.thinking)
         alwaysRunToEnd: true
       }
     }

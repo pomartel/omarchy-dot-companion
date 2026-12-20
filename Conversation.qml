@@ -41,7 +41,7 @@ ListView {
   property real bottomInset: 0
   // The Dot is preparing an answer to a message sent from here: three dots
   // say so under the last message until it replies.
-  readonly property bool thinking: service !== null && (service.awaitingReply || service.working) && !service.paused
+  readonly property bool thinking: service !== null && service.thinking
     && messages.length > 0 && !messages[messages.length - 1].dot
   // Follows the newest message until the list is scrolled away from it.
   property bool atEnd: true
@@ -248,8 +248,10 @@ ListView {
         id: dots
         anchors.centerIn: parent
         spacing: Style.space(5)
+        // The Dot's own emoji, when it gives one.
         Text {
           anchors.verticalCenter: parent.verticalCenter
+          visible: text !== ""
           text: root.thinking ? root.service.workingEmoji : ""
           textFormat: Text.PlainText
           font.pixelSize: Style.space(18)

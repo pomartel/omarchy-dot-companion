@@ -1,4 +1,4 @@
-// Listen only while the conversation is open. Never print a signed URL,
+// Listen while the panel is open or following a send. Never print a signed URL,
 // message body, progress text or an icon URL from the account-wide stream.
 import { readFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
@@ -9,9 +9,14 @@ const id = /^[a-zA-Z0-9_~-]{1,256}$/
 export function activity(frame, room, member) {
   const event = frame?.payload
   const data = event?.payload
-  if (frame?.type !== "message" || frame.topic_id !== topic ||
-      event?.type !== "calpico-is-responding-heartbeat" || data?.room_id !== room ||
-      data.source?.account_user_id !== member) return
+  if (frame?.type !== "message" || frame.topic_id !== topic || data?.room_id !== room) return
+  if (event.type === "calpico-message-add") {
+    const message = data.message
+    if (message?.account_user_id === member && typeof message.id === "string" && id.test(message.id))
+      return {reply: message.id}
+    return
+  }
+  if (event.type !== "calpico-is-responding-heartbeat" || data.source?.account_user_id !== member) return
   const p = data.progress
   if (!p || typeof p.request_id !== "string" || !id.test(p.request_id) ||
       !Number.isSafeInteger(p.revision) || p.revision < 0 ||

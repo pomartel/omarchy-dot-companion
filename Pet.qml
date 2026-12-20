@@ -66,7 +66,9 @@ Item {
     working: {row: 7, frames: 6, ms: 220},
     cheering: {row: 8, frames: 6, ms: 160}
   })
-  readonly property var current: animations[act] || animations[mood] || animations.idle
+  // A follow-up can start before the celebration has finished.
+  readonly property var current: act === "cheering" && mood === "working" ? animations.working
+    : animations[act] || animations[mood] || animations.idle
   // A stopped AnimatedSprite can be blank until it first runs.
   readonly property bool ready: still.status === Image.Ready
 

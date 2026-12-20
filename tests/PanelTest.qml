@@ -543,7 +543,21 @@ ShellRoot {
         case 8:
           if (Date.now() - closedAt < 4400) return
           requests.reload()
-          check(requests.text() === requestLog, "Closed panel polled with notifications off")
+          check(requests.text().split("\n").filter(function(u) { return u.includes("/messaging/") }).length
+            === requestLog.split("\n").filter(function(u) { return u.includes("/messaging/") }).length,
+            "Closed panel polled with notifications off")
+          check(service.listen && widget.mood === "working", "No activity listener with notifications off")
+          service.receiveProgress({reply:"one"})
+          check(!service.thinking, "First reply did not stop the initial wait")
+          service.receiveProgress({request:"B", after:"one", revision:1, active:true, emoji:"🔎"})
+          // An older read from before closing must not end live tracking.
+          service.apply(0, JSON.stringify({room:"B", member:"dot",
+            items:[{id:"B", dot:false, at:"2026-01-01T00:00:00Z", text:"same"}]}))
+          check(service.listen, "Late read stopped live tracking")
+          var cloud = find(widget, function(x) { return x.awake !== undefined })
+          check(widget.mood === "working" && cloud.awake && !widget.panelOpen, "Closed icon missed the follow-up")
+          service.receiveProgress({reply:"two"})
+          check(widget.mood === "idle" && !widget.panelOpen, "Final reply left the icon working")
           var shown = service.messages.length
           service.apply(5, "")
           check(service.offline && service.messages.length === shown && !service.failed && widget.presence !== "",
@@ -879,11 +893,11 @@ ShellRoot {
           // A delayed heartbeat before the first reply cannot bring the dots back.
           var target = service.lastId
           service.receiveProgress({request:"ask", after:target, active:true, emoji:"🔎", revision:10})
-          check(service.working && service.workingEmoji === "🔎", "Missing follow-up progress")
+          check(service.working && widget.mood === "working" && service.workingEmoji === "🔎", "Missing follow-up progress")
           service.receiveProgress({request:"ask", after:"", active:true, emoji:"💭", revision:9})
           check(service.workingEmoji === "🔎", "Stale revision replaced progress")
           service.receiveProgress({request:"ask", after:"older", active:true, emoji:"📚", revision:11})
-          check(!service.working && service.workingEmoji === "💭", "Stale reply restored progress")
+          check(!service.working && service.workingEmoji === "", "Stale reply restored progress")
           test.closedAt = Date.now()
           replyStage.setText("2")
           break

@@ -51,13 +51,24 @@ Item {
   // follow-up belongs after one specific reply, even if the poll lags.
   property var progress: null
   property double revision: -1
-  readonly property string activityTarget: awaitingReply && sentIds.length ? sentIds[sentIds.length - 1] : lastId
+  // With notifications off the closed panel does not poll. Track just
+  // the latest live reply ID until the conversation is read again.
+  property string liveReply: ""
+  readonly property string activityTarget: awaitingReply && sentIds.length ? sentIds[sentIds.length - 1] : liveReply || lastId
   readonly property bool working: !!progress && progress.active
     && (progress.after || progress.request) === activityTarget
-  readonly property string workingEmoji: working && progress.emoji ? progress.emoji : "💭"
-  readonly property bool listen: panelOpen && !!account && !!room && !!member && !signedOut && !paused
+  readonly property string workingEmoji: working && progress.emoji ? progress.emoji : ""
+  readonly property bool thinking: !paused && (awaitingReply || working)
+  readonly property bool listen: (panelOpen || patience.running) && !!account && !!room && !!member && !signedOut && !paused
 
   function receiveProgress(update) {
+    if (update.reply) {
+      if (!panelOpen && !watching && patience.running) {
+        liveReply = update.reply
+        awaitingReply = false
+      }
+      return
+    }
     if (update.revision <= revision) return
     revision = update.revision
     progress = update
@@ -70,6 +81,7 @@ Item {
     else {
       activity.running = false
       progress = null
+      liveReply = ""
       revision = -1
     }
   }
@@ -430,6 +442,7 @@ Item {
   }
 
   function sent() {
+    liveReply = ""
     awaitingReply = true
     patience.restart()
     if (watching) refresh()
@@ -582,6 +595,9 @@ Item {
       profileAt = Date.now()
     }
     var previous = lastId
+    // A read started before closing may still predate the live reply.
+    if (liveReply && (panelOpen || watching || data.items.some(function(item) { return item.id === liveReply })))
+      liveReply = ""
     lastId = data.items.length ? data.items[data.items.length - 1].id : ""
     // An unchanged conversation is left alone, and so is what draws it.
     // What was kept from last time gives way to what is read now, so nothing
@@ -605,7 +621,7 @@ Item {
   }
 
   function announce(items, previous) {
-    var notice = Model.notification(items, previous, watching || awaitingReply, alwaysWatching, sentIds)
+    var notice = Model.notification(items, previous, patience.running || awaitingReply, alwaysWatching, sentIds)
     if (!notice.tracking) {
       awaitingReply = false
       patience.stop()

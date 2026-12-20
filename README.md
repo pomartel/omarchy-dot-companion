@@ -148,11 +148,13 @@ next call removes one left by a crash.
 The plugin does not save audio. ChatGPT may show a call and its summary
 in your conversation, which the plugin caches like other messages.
 
-While the panel is open, Node.js subscribes to ChatGPT messaging updates
+While the panel is open and for up to three minutes after you send a message,
+Node.js subscribes to ChatGPT messaging updates
 over `wss://ws.chatgpt.com`. The feed covers the account. Only the current
-Dot's progress identifiers, state and emoji reach the panel. Progress is
-never saved. The dots can return after a reply when the Dot keeps working.
-Without live updates the panel shows 💭 until the first reply or timeout.
+Dot's reply IDs, progress identifiers, state and emoji reach the plugin. Progress is
+never saved. The bar icon animates when the Dot keeps working after a reply,
+even with the panel closed and notifications off.
+Without live updates, or until the Dot gives an emoji, the panel shows only the dots.
 
 Messages and files go through `chatgpt.com`. Adding files queues them for
 upload, up to three at a time, even if you never send the message. Removing

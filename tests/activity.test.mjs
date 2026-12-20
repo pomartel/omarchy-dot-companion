@@ -21,5 +21,10 @@ data.typing = false
 assert.equal(read().active, false)
 progress.revision = -1
 assert.equal(read(), undefined)
+frame.payload = {type: "calpico-message-add", payload: {room_id: "r",
+  message: {account_user_id: "dot", id: "first", content: "private"}}}
+assert.deepEqual(read(), {reply: "first"})
+assert.equal(activity(frame, "other", "dot"), undefined)
+assert.equal(activity(frame, "r", "other"), undefined)
 assert.throws(() => listen("wss://ws.chatgpt.com.example.org", "r", "dot"))
 console.log("Activity tests passed.")
