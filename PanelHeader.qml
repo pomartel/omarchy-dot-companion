@@ -213,7 +213,8 @@ Item {
     width: Style.space(ghost ? 36 : 34)
     height: width
     radius: width / 2
-    color: ghost ? (hit.containsMouse ? "#1affffff" : "transparent")
+    // The ghost button keeps a pale round, over the fade at the top.
+    color: ghost ? (hit.containsMouse ? "#40ffffff" : "#26ffffff")
       : red ? "#dc3445" : hit.containsMouse ? root.hoverFill
       : Commons.Color.popups.background
     border.width: red || ghost ? 0 : 1
