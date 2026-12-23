@@ -911,6 +911,15 @@ ShellRoot {
           })
           check(notices.length === 2 && notices[0].endsWith(" Rephrased question.") && notices[1].endsWith(" Final answer."),
             "The two replies did not produce one notification each, in order")
+          // As after an hour of sleep: only what is said from then on is announced.
+          var final = {id:"final", dot:true, text:"Final answer."}
+          var asleep = {id:"asleep", dot:true, at:new Date(Date.now() - 1800000).toISOString(), text:"Said asleep."}
+          service.clockGap -= 3600000
+          service.apply(0, JSON.stringify({room:"B", member:"dot", items:[final, asleep]}))
+          check(service.wokeAt > 0 && service.lastId === "asleep" && service.watching, "The wake went unnoticed")
+          service.apply(0, JSON.stringify({room:"B", member:"dot", items:[final, asleep,
+            {id:"awake", dot:true, at:new Date(Date.now() + 1000).toISOString(), text:"Said awake."}]}))
+          service.apply(0, JSON.stringify({room:"B", member:"dot", items:[final]}))
           service.apply(0, JSON.stringify({room:"B", member:"dot", items:[
             {id:"final", dot:true, text:"Final answer."}, {id:"remote", dot:false, text:"From phone"},
             {id:"other", dot:true, text:"Phone answer."}]}))
@@ -954,6 +963,8 @@ ShellRoot {
             "Retry did not run independently of a page refresh")
           notifications.reload()
           check(!notifications.text().includes("Phone answer."), "Announced a phone reply")
+          check(!notifications.text().includes("Said asleep."), "Announced a message from during sleep")
+          check(notifications.text().includes("Said awake."), "A message after the wake went unannounced")
           check(said(requests, "https://pics.test/preview") === 0, "Automatic third-party contact")
           var piece = find(box().parent, function(x) { return x.host === "pics.test" })
           var button = piece && find(piece, function(x) { return typeof x.openAttachment === "function" })

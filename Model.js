@@ -118,7 +118,7 @@ function reconcile(pending, previous, merged) {
     var since = Date.parse(m.at) - 120000
     var match = merged.find(function(said) {
       return !said.dot && !known.has(said.id) && !claimed.has(said.id) && said.text.trim() === m.text
-        && Date.parse(String(said.at).replace(/(\.\d{3})\d+/, "$1")) >= since
+        && time(said) >= since
     })
     if (!match) return true
     matched.push(match.id)
@@ -126,6 +126,16 @@ function reconcile(pending, previous, merged) {
     return false
   })
   return {pending: remaining, matched: matched}
+}
+
+// When a message was sent, in milliseconds. ChatGPT gives microseconds.
+function time(message) {
+  return Date.parse(String(message.at).replace(/(\.\d{3})\d+/, "$1"))
+}
+
+// Whether a message is known to have been sent by `moment`.
+function sentBy(message, moment) {
+  return time(message) <= moment
 }
 
 // Follow the page in order. A phone message ends the local exchange,

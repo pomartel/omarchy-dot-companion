@@ -627,13 +627,37 @@ Item {
       patience.stop()
     }
     if (!notice.message) return
+    noticeSleep()
     var widget = focusedWidget()
-    if (widget) {
+    if (widget && !Model.sentBy(notice.message, wokeAt)) {
       if (widget.quiet && (notice.prompted || widget.notifications === "always")) widget.replyId = notice.message.id
       if (!panelOpen) widget.showReply(notice.message.text, notice.prompted, notice.message.id)
     }
     awaitingReply = false
     replied()
+  }
+
+  // What the Dot said while the computer slept is in the conversation, but
+  // is not announced once it wakes. The monotonic clock stops during sleep
+  // and the wall clock does not: the gap between them grows by its length.
+  // Checked while something can be announced, to know the wake closely.
+  property double wokeAt: 0
+  property double clockGap: 0
+  function noticeSleep() {
+    if (!sleepWatch.running) return
+    var gap = Date.now() - monotonic.elapsedMs()
+    if (gap - clockGap > 5000) wokeAt = Date.now()
+    clockGap = gap
+  }
+  ElapsedTimer { id: monotonic }
+  Timer {
+    id: sleepWatch
+    interval: 5000
+    repeat: true
+    running: root.alwaysWatching || patience.running || root.awaitingReply
+    // An earlier sleep is of no interest to what starts now.
+    onRunningChanged: if (running) root.clockGap = Date.now() - monotonic.elapsedMs()
+    onTriggered: root.noticeSleep()
   }
 
   // The last messages are kept on disk, for the panel to show them at once

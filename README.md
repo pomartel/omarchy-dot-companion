@@ -122,6 +122,9 @@ for eight seconds.
 | `panelWidth` | `380` | 360–1000 |
 | `panelHeight` | `560` | 280–1200, the maximum height before the conversation scrolls |
 
+Messages that arrive while the computer sleeps are not announced when it
+wakes. You will find them in the conversation.
+
 ## Commands and shortcuts
 
 ```sh
