@@ -899,6 +899,23 @@ ShellRoot {
           if (!notifications.text().includes("Rephrased question.")) return
           check(service.lastId === "rephrase" && !service.awaitingReply && service.watching && !widget.panelOpen,
             "The reformulation did not leave the conversation watched for a follow-up")
+          // A reaction alone answers a message, and a reply may still follow.
+          var before = service.sentIds
+          var shown = service.messages
+          service.sentIds = before.concat(["thanks"])
+          service.awaitingReply = true
+          var thanks = function(list) {
+            service.apply(0, JSON.stringify({room:"B", member:"dot", items:[
+              {id:"rephrase", dot:true, text:"Rephrased question."}, {id:"thanks", dot:false, text:"Thanks!", reactions:list}]}))
+          }
+          thanks([{emoji:"👍", mine:true}])
+          check(service.awaitingReply, "The user's own reaction ended the wait")
+          thanks([{emoji:"😊", mine:false}])
+          check(rsig("thanks") === "😊", "A reaction outside the six did not show")
+          check(!service.awaitingReply && service.watching, "The Dot's reaction did not end the wait, or ended the watch")
+          service.sentIds = before
+          service.messages = shown
+          service.lastId = "rephrase"
           // A delayed heartbeat before the first reply cannot bring the dots back.
           var target = service.lastId
           service.receiveProgress({request:"ask", after:target, active:true, emoji:"🔎", revision:10})

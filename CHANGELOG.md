@@ -11,6 +11,8 @@ Notable changes to Dot Companion. The version follows
 - Messages that arrive while the computer sleeps are no longer announced when it wakes. They are in the conversation.
 - Tables in the Dot’s messages are drawn as tables, rather than as rows of bars.
 - A click elsewhere or Escape closes a reply that opened the panel. The click still reaches the window under it.
+- Any emoji the Dot reacts with shows on the message, not only the six offered in the panel.
+- A reaction from the Dot in place of a reply ends the wait: the dots go away.
 
 ## 1.3.0 — 2026-12-20
 

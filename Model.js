@@ -21,13 +21,21 @@ function notificationSeconds(value, system) {
 var REACTIONS = ["❤️", "👍", "👎", "‼️", "😂", "✅"]
 var GLYPHS = {"👍": "thumbs-up", "👎": "thumbs-down", "❤️": "heart", "😂": "joy", "‼️": "exclamation", "✅": "check"}
 
+// The Dot, or the user on a phone, may react with any emoji, not only the six:
+// a short run of symbols, without a letter, a space or a "+" that would be
+// taken for a mark in `reactionSig`.
+function isEmoji(text) {
+  return typeof text === "string" && text.length <= 32
+    && /[^\u0000-\u00ff]/.test(text) && !/[\s\u0000-\u001f\u007f-\u009f+<>&a-zA-Z]/.test(text)
+}
+
 // The reactions to a message, checked: the Dot's first, then the user's, one
-// each, among the six.
+// each.
 function reactions(list) {
   var dot = "", mine = ""
   if (Array.isArray(list)) for (var i = 0; i < list.length; i++) {
     var r = list[i]
-    if (!r || REACTIONS.indexOf(r.emoji) < 0) continue
+    if (!r || !isEmoji(r.emoji)) continue
     if (r.mine === true) mine = mine || r.emoji
     else dot = dot || r.emoji
   }

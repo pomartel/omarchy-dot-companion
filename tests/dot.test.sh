@@ -57,7 +57,7 @@ case $url in
     else
       body='{"items":[
     {"id":"m2","account_user_id":"dot1","created_at":"2026-01-01T00:00:02Z","content":{"text":"hello\n\n![A bear](<https://pics.test/bear.jpg>)"},
-      "reactions":{"me":"👍","dot1":"❤️","x":5}},
+      "reactions":{"me":"👍","dot1":"👩🏽‍❤️‍💋‍👨🏽","x":5}},
     {"id":"m1","account_user_id":"me","created_at":"2026-01-01T00:00:01Z","content":{"text":"hi"}},
     {"id":"m3","account_user_id":"me","created_at":"2026-01-01T00:00:03Z","deleted_at":"x","content":{"text":"gone"}},
     {"id":"m4","account_user_id":"me","created_at":"2026-01-01T00:00:04Z","content":{"text":"  "}},
@@ -220,7 +220,7 @@ check "a pet Codex has no sheet for gets chatgpt.com's at once" \
   "$work/cache/pomartel.dot-companion/pet-hoots.gaze.webp 0" "$(jq -r .pet <<<"$out") $(wc -l <"$work/spawned")"
 check "an image from ChatGPT is kept" image/png "$(file --brief --mime-type "$private/rooms/room1/files/att1")"
 check "an image from elsewhere is not asked for" 0 "$(find "$private/rooms/room1/files" -name att5 | wc -l)"
-check "reactions, the user's and the Dot's" '[{"emoji":"👍","mine":true},{"emoji":"❤️","mine":false}]' "$(jq -c '.items[1].reactions' <<<"$out")"
+check "reactions, the user's and the Dot's" '[{"emoji":"👍","mine":true},{"emoji":"👩🏽‍❤️‍💋‍👨🏽","mine":false}]' "$(jq -c '.items[1].reactions' <<<"$out")"
 check "how the Dot is doing" '{"paused":false,"seen":"2026-12-08T23:20:22.262108Z"}' "$(jq -c .presence <<<"$out")"
 run messages room1 dot1
 check "a kept image is not asked for again" 1 "$(requests)"

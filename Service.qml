@@ -618,6 +618,13 @@ Item {
     if (changed || data.presence || !loaded) keep()
     loaded = true
     announce(data.items, previous)
+    // A reaction can be the Dot's whole answer. A reply that still follows is
+    // watched for, as after a first reply.
+    if (awaitingReply && sentIds.length) {
+      var asked = sentIds[sentIds.length - 1]
+      if (data.items.some(function(m) { return m.id === asked && m.reactions.some(function(r) { return !r.mine }) }))
+        awaitingReply = false
+    }
   }
 
   function announce(items, previous) {

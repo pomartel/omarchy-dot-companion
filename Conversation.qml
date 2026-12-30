@@ -692,6 +692,15 @@ ListView {
             height: width
             emoji: badge.modelData.emoji
           }
+          // An emoji ChatGPT has no picture of here is drawn by the font.
+          Text {
+            anchors.centerIn: parent
+            visible: !Model.GLYPHS[badge.modelData.emoji]
+            text: visible ? badge.modelData.emoji : ""
+            textFormat: Text.PlainText
+            font.pixelSize: Math.round(parent.width * 0.55)
+            color: Commons.Color.popups.text
+          }
           MouseArea {
             anchors.fill: parent
             enabled: reactions.message.reactable

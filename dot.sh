@@ -570,8 +570,8 @@ case ${1:-} in
       .id as $mid | (.content.text // "" | tostring | .[:8000]) as $text |
       {id, dot: (.account_user_id == $dot), at: (.created_at | tostring | .[:40]),
         # One reaction a member, the Dot or the user.
-        reactions: [(.reactions // {}) | objects | to_entries[] | select(.value | type == "string") |
-          {emoji: (.value | .[:8]), mine: (.key != $dot)}][:4],
+        reactions: [(.reactions // {}) | objects | to_entries[] | select(.value | type == "string" and length <= 32) |
+          {emoji: .value, mine: (.key != $dot)}][:4],
         text: ($text | gsub($picture; "")),
         # An image in the text, written ![name](https://…), shows as one sent.
         files: ([[$text | match($picture; "g")][:4] | to_entries[] |
