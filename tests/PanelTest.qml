@@ -642,7 +642,16 @@ ShellRoot {
           widget.close()
           check(!panel.visible || widget.quiet, "Closing a reply revealed the conversation during the fade")
           widget.showReply("answer", true)
+          check(widget.dismissible, "A reply cannot be dismissed")
+          widget.dismiss(true)
+          check(!widget.panelOpen, "A click elsewhere left the reply open")
+          widget.showReply("answer", true)
+          widget.dismiss(false)
+          check(!widget.panelOpen, "Escape left the reply open")
+          widget.showReply("answer", true)
           widget.engage()
+          widget.dismiss(true)
+          check(widget.panelOpen && !widget.dismissible, "A click closed a panel in use")
           check(field.cursorVisible === field.activeFocus, "Cursor hidden once the panel was clicked")
           // The pet stops following the pointer once a message is sent, or
           // the panel closes.

@@ -110,7 +110,7 @@ Scope {
 
   // Escape cancels a recording from any window, the panel open or not: the
   // keyboard is elsewhere while the microphone listens.
-  EscapeBinding { name: "dictation"; active: root.stage === "recording" }
+  PassingBinding { names: ["dictation"]; active: root.stage === "recording" }
 
   Timer {
     id: focusWait

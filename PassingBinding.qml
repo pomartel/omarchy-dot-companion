@@ -3,12 +3,12 @@ import Quickshell
 import Quickshell.Hyprland
 import "ShortcutModel.js" as ShortcutModel
 
-// Escape bound in Hyprland while `active`, whichever window has the keyboard:
-// `name` says what it cancels, "dictation" or "call".
+// Bindings held in Hyprland while `active`, whichever window has the keyboard:
+// `names` are those of ShortcutModel's PASSING.
 Item {
   id: root
 
-  required property string name
+  required property var names
   property bool active: false
   readonly property string owner: ShortcutModel.uuid()
   property bool bound: false
@@ -16,8 +16,9 @@ Item {
   function bind(on) {
     if (on === bound) return
     bound = on
-    Quickshell.execDetached(["hyprctl", "eval", on ? ShortcutModel.escapeBindCode(name, owner)
-      : ShortcutModel.releaseEscapeCode(name, owner)])
+    Quickshell.execDetached(["hyprctl", "eval", names.map(function(name) {
+      return on ? ShortcutModel.passingBindCode(name, owner) : ShortcutModel.releasePassingCode(name, owner)
+    }).join("; ")])
   }
   onActiveChanged: bind(active)
   Component.onCompleted: bind(active)

@@ -178,6 +178,14 @@ BarWidget {
     if (!panel.visible) quiet = false
   }
 
+  // A panel a reply opened, and nobody took over yet. A dictation keeps
+  // Escape for itself.
+  readonly property bool dismissible: panelOpen && quiet && dictation.stage === ""
+  // Escape, or a click, which only counts outside the panel.
+  function dismiss(clicked) {
+    if (dismissible && !(clicked && panelHover.hovered)) close()
+  }
+
   // A click in a panel a reply opened makes it an ordinary one.
   function engage() {
     if (!quiet) return
@@ -453,7 +461,7 @@ BarWidget {
   // A panel a reply opened goes away by itself, unless the pointer is on it.
   Timer {
     interval: Math.max(1, root.replyTimeout) * 1000
-    running: root.replyTimeout > 0 && root.panelOpen && root.quiet && !cardHover.hovered
+    running: root.replyTimeout > 0 && root.panelOpen && root.quiet && !panelHover.hovered
     onTriggered: root.close()
   }
 
@@ -482,6 +490,8 @@ BarWidget {
       spacing: Style.space(10)
 
       HoverHandler { id: cardHover }
+      // The whole card, its header and padding included.
+      HoverHandler { id: panelHover; parent: header.parent; margin: panel.padding }
       TapHandler {
         acceptedButtons: Qt.AllButtons
         onPressedChanged: if (pressed) root.engage()

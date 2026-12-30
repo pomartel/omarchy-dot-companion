@@ -1120,6 +1120,13 @@ Item {
     hold: root.dictationShortcutHeld
   }
 
+  // Escape or a click elsewhere closes a panel a reply opened, which has
+  // neither the keyboard nor the clicks outside it.
+  PassingBinding {
+    names: ["reply", "click_left", "click_right", "click_middle"]
+    active: root.widgets.some(function(w) { return w.dismissible })
+  }
+
   property alias voice: voiceSession
   Voice { id: voiceSession; service: root }
   property alias callShortcut: callManager
@@ -1148,6 +1155,8 @@ Item {
     function settings(): void { var w = root.focusedWidget(); if (w) w.toggleSettingsCard() }
     function open(): void { var w = root.focusedWidget(); if (w) w.open() }
     function close(): void { root.widgets.forEach(function(w) { w.close() }) }
+    function dismiss(): void { root.widgets.forEach(function(w) { w.dismiss(false) }) }
+    function clickedAway(): void { root.widgets.forEach(function(w) { w.dismiss(true) }) }
     function dictate(): void { var w = root.dictationOwner || root.focusedWidget(); if (w) w.dictate() }
     function dictateStart(): void {
       if (root.dictationOwner) return

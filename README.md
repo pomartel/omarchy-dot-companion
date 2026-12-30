@@ -95,9 +95,9 @@ Both modes send automatically when you finish dictating. If the panel is
 open, the message includes any text already in the box. Press Escape during
 a recording to cancel, whichever window has the keyboard.
 
-Escape works the same way for calls and dictation: the plugin binds it in
-Hyprland only while a call rings or a dictation records, next to any binding
-you already have on it.
+Escape works the same way for calls, dictation and replies: the plugin binds
+it in Hyprland only while a call rings, a dictation records or a reply shows,
+next to any binding you already have on it.
 
 ## Settings
 

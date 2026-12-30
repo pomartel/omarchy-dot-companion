@@ -148,22 +148,33 @@ function releaseCode(shortcut, owner, calling) {
     + "); _G." + ownerName(calling) + " = nil end"
 }
 
-// Escape, while a dictation records or a call rings, cancels it from any
-// window: bound only for that time, as a binding of its own next to any other
-// on Escape, and removed by its handle so those stay. `handle` names it.
-var ESCAPES = {
-  dictation: { command: "omarchy-shell pomartel.dot-companion dictateCancel", description: "Cancel the dictation to the Dot" },
-  call: { command: "omarchy-shell pomartel.dot-companion hangup", description: "Cancel the call to the Dot" }
+// Escape, while a dictation records, a call rings or a reply shows, and a
+// click, while a reply shows: bound only for that time, whichever window has
+// the keyboard, as bindings of their own next to any other on the same key,
+// and removed by their handle so those stay. `handle` names each. The click
+// still reaches what is under it, and counts once let go: by then the panel
+// or the bar icon has had it too.
+var CLICK = "omarchy-shell pomartel.dot-companion clickedAway"
+var CLICK_OPTIONS = "non_consuming=true, release=true, "
+var CLICK_DESCRIPTION = "Close the Dot's reply on a click elsewhere"
+var PASSING = {
+  dictation: { key: "Escape", command: "omarchy-shell pomartel.dot-companion dictateCancel", description: "Cancel the dictation to the Dot" },
+  call: { key: "Escape", command: "omarchy-shell pomartel.dot-companion hangup", description: "Cancel the call to the Dot" },
+  reply: { key: "Escape", command: "omarchy-shell pomartel.dot-companion dismiss", description: "Close the Dot's reply" },
+  click_left: { key: "mouse:272", command: CLICK, options: CLICK_OPTIONS, description: CLICK_DESCRIPTION },
+  click_right: { key: "mouse:273", command: CLICK, options: CLICK_OPTIONS, description: CLICK_DESCRIPTION },
+  click_middle: { key: "mouse:274", command: CLICK, options: CLICK_OPTIONS, description: CLICK_DESCRIPTION }
 }
-function escapeHandle(name) { return "_G.__dot_companion_escape_" + name }
-function escapeBindCode(name, owner) {
-  var handle = escapeHandle(name), escape = ESCAPES[name]
-  return releaseEscapeCode(name) + "; " + handle + " = hl.bind(\"Escape\", hl.dsp.exec_cmd(" + JSON.stringify(escape.command)
-    + "), {description=" + JSON.stringify(escape.description) + "}); " + handle + "_owner = " + JSON.stringify(owner)
+function passingHandle(name) { return "_G.__dot_companion_passing_" + name }
+function passingBindCode(name, owner) {
+  var handle = passingHandle(name), binding = PASSING[name]
+  return releasePassingCode(name) + "; " + handle + " = hl.bind(" + JSON.stringify(binding.key) + ", hl.dsp.exec_cmd("
+    + JSON.stringify(binding.command) + "), {" + (binding.options || "") + "description=" + JSON.stringify(binding.description)
+    + "}); " + handle + "_owner = " + JSON.stringify(owner)
 }
 // Without `owner`, whatever is bound; with it, only what this shell bound.
-function releaseEscapeCode(name, owner) {
-  var handle = escapeHandle(name)
+function releasePassingCode(name, owner) {
+  var handle = passingHandle(name)
   return "if " + handle + (owner ? " and " + handle + "_owner == " + JSON.stringify(owner) : "") + " then "
     + handle + ":remove(); " + handle + " = nil; " + handle + "_owner = nil end"
 }
